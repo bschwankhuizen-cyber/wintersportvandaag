@@ -109,16 +109,6 @@ const ld = [
     </section>
   )}
 
-  <div id="sneeuw"><Weather place={place} /></div>
-
-  <section>
-    <div class="section-head">
-      <h2>Webcams {place.name}</h2>
-      <a href={place.webcamsUrl}>Alle {n} webcam{n > 1 ? 's' : ''} bekijken →</a>
-    </div>
-    <div class="grid">{preview.map((c) => <CamCard cam={c} showPlace={false} />)}</div>
-  </section>
-
   {photos.length > 0 && (
     <section id="fotos">
       <h2>Foto's skigebied {place.name}</h2>
@@ -132,6 +122,17 @@ const ld = [
       </div>
     </section>
   )}
+
+  <div id="sneeuw"><Weather place={place} /></div>
+
+  <section>
+    <div class="section-head">
+      <h2>Webcams {place.name}</h2>
+      <a href={place.webcamsUrl}>Alle {n} webcam{n > 1 ? 's' : ''} bekijken →</a>
+    </div>
+    <div class="grid">{preview.map((c) => <CamCard cam={c} showPlace={false} />)}</div>
+  </section>
+
 
   {media.pisteMap && (
     <section id="pistekaart">
