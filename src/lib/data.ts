@@ -256,8 +256,10 @@ function build() {
       p.weatherPoints = high.altitude! - low.altitude! >= 400 ? [pt(low, 'Dal'), pt(high, 'Berg')] : [pt(high, p.name)];
     }
   }
-  // Plaatsen met een live beeld eerst, offline cams achteraan.
-  for (const p of places.values()) p.cams.sort((a, b) => Number(b.online && b.hasImage) - Number(a.online && a.hasImage));
+  // Volgorde per plaats: live cams eerst, dan offline, flying cams altijd helemaal onderaan.
+  const isFlying = (c: Cam) => c.tags.includes('Flying cam') || /flying\s*cam/i.test(c.name);
+  for (const p of places.values())
+    p.cams.sort((a, b) => Number(isFlying(a)) - Number(isFlying(b)) || Number(b.online && b.hasImage) - Number(a.online && a.hasImage));
 
   return { countries: countryList, regions: [...regions.values()], places: [...places.values()], cams };
 }
