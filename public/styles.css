@@ -255,3 +255,7 @@ body { overflow-x: clip; }
 .facts-grid dt { font-size: 0.78rem; color: var(--muted); }
 .facts-grid dd { margin: 2px 0 0; font-weight: 700; color: var(--navy); font-size: 0.95rem; }
 @media (max-width: 520px) { .facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Live webcam naast de introtekst */
+.intro:has(.intro-live) { grid-template-columns: minmax(0, 1fr) 340px; }
+.intro-live { position: static; width: auto; margin-top: 6px; }
+@media (max-width: 860px) { .intro:has(.intro-live) { grid-template-columns: 1fr; } .intro-live { display: block; max-width: 420px; order: 0; margin: 0; } .intro-live .hub-live-img { width: auto; } }

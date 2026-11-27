@@ -73,7 +73,7 @@ const ld = [
         {tiles.map((t) => <li><a href={t.href}><span aria-hidden="true">{t.icon}</span>{t.label}</a></li>)}
       </ul>
     </div>
-    {liveCam && (
+    {liveCam && !content && (
       <a class="hub-live" href={place.webcamsUrl}>
         <span class="hub-live-img"><img src={camThumb(liveCam.id, 'large')} alt={`Live webcam ${place.name} – ${liveCam.name}`} width="240" height="135" data-cam /></span>
         <span><b>● Nu live</b>{liveCam.name}{liveCam.altitude ? ` · ${liveCam.altitude} m` : ''}</span>
@@ -99,6 +99,12 @@ const ld = [
           </details>
         )}
       </div>
+      {liveCam && (
+        <a class="hub-live intro-live" href={place.webcamsUrl}>
+        <span class="hub-live-img"><img src={camThumb(liveCam.id, 'large')} alt={`Live webcam ${place.name} – ${liveCam.name}`} width="240" height="135" data-cam /></span>
+        <span><b>● Nu live</b>{liveCam.name}{liveCam.altitude ? ` · ${liveCam.altitude} m` : ''}</span>
+        </a>
+      )}
     </section>
   )}
 
