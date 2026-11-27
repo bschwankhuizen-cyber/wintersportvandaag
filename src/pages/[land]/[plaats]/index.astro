@@ -85,12 +85,18 @@ const ld = [
     <section class="intro" id="over">
       <div class="intro-text">
         <h2>{content.heading}</h2>
-        {content.intro.map((p) => <p set:html={p} />)}
-        {content.tips && (
-          <div class="intro-tips">
-            <h3>Goed om te weten</h3>
-            <ul>{content.tips.map((t) => <li set:html={t} />)}</ul>
-          </div>
+        <p set:html={content.intro[0]} />
+        {(content.intro.length > 1 || content.tips) && (
+          <details class="readmore">
+            <summary><span class="rm-more">Lees meer over {place.name}</span><span class="rm-less">Lees minder</span></summary>
+            {content.intro.slice(1).map((p) => <p set:html={p} />)}
+            {content.tips && (
+              <div class="intro-tips">
+                <h3>Goed om te weten</h3>
+                <ul>{content.tips.map((t) => <li set:html={t} />)}</ul>
+              </div>
+            )}
+          </details>
         )}
       </div>
       <aside class="intro-facts">

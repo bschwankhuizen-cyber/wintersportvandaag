@@ -215,3 +215,12 @@ body { overflow-x: clip; }
 .gallery { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .gallery img { aspect-ratio: 4 / 3; object-fit: cover; }
 .gallery figcaption { font-size: 0.82rem; }
+.readmore summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--accent-2); margin: 0 0 14px; }
+.readmore summary::-webkit-details-marker { display: none; }
+.readmore summary::after { content: '▾'; transition: transform 0.2s; }
+.readmore[open] summary::after { transform: rotate(180deg); }
+.readmore .rm-less, .readmore[open] .rm-more { display: none; }
+.readmore[open] .rm-less { display: inline; }
+.readmore[open] summary { order: 2; }
+.readmore[open] { display: flex; flex-direction: column; }
+.readmore[open] summary { margin-top: 4px; }
