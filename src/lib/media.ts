@@ -20,11 +20,12 @@ const kaprunHero: Photo = {
 // Foto's uit de mediabank van Zell am See-Kaprun (media.zellamsee-kaprun.com). Gebruik is
 // toegestaan ter promotie van de regio, met vermelding van het copyright.
 const zk = (file: string, alt: string, credit: string): Photo => ({ base: `/img/plaatsen/kaprun/${file}`, alt, credit });
+// Volgorde = plek in de fotomozaïek: 1 groot, 2 klein, 1 breed, 4 klein.
 const kaprunPhotos: Photo[] = [
-  zk('kitzsteinhorn-en-maiskogel', 'Uitzicht over de skigebieden Maiskogel en Kitzsteinhorn boven Kaprun', 'Zell am See-Kaprun'),
-  zk('pistes-kitzsteinhorn', 'Brede pistes op de Kitzsteinhorn met de top van de berg op de achtergrond', 'Zell am See-Kaprun Tourismus'),
   zk('skien-op-de-gletsjer', 'Twee skiërs op een zonnige gletsjerpiste met de Kitzsteinhorn op de achtergrond', 'Kitzsteinhorn'),
   zk('gondel-skigebied-kitzsteinhorn', 'Gondelbaan boven de pistes van het gletsjerskigebied Kitzsteinhorn', 'Zell am See-Kaprun'),
+  zk('pistes-kitzsteinhorn', 'Brede pistes op de Kitzsteinhorn met de top van de berg op de achtergrond', 'Zell am See-Kaprun Tourismus'),
+  zk('kitzsteinhorn-en-maiskogel', 'Uitzicht over de skigebieden Maiskogel en Kitzsteinhorn boven Kaprun', 'Zell am See-Kaprun'),
   zk('winterstart-kitzsteinhorn', 'Lange, brede piste onder de top van de Kitzsteinhorn bij de start van het seizoen', 'Zell am See-Kaprun'),
   zk('vers-geprepareerde-piste', 'Vers geprepareerde piste op de gletsjer met uitzicht over het dal van Zell am See', 'Zell am See-Kaprun'),
   zk('poedersneeuw-freeride', 'Freerider in verse poedersneeuw naast de pistes van de Kitzsteinhorn', 'Kitzsteinhorn'),

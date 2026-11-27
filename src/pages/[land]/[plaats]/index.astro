@@ -112,13 +112,16 @@ const ld = [
   {photos.length > 0 && (
     <section id="fotos">
       <h2>Foto's skigebied {place.name}</h2>
-      <div class="gallery">
-        {photos.map((p) => (
-          <figure>
-            <a href={`${p.base}-1920.webp`} target="_blank"><img src={`${p.base}-960.webp`} alt={p.alt} loading="lazy" width="960" height="720" /></a>
-            <figcaption>{p.alt}{p.credit && <span class="muted"> · © {p.credit}</span>}</figcaption>
-          </figure>
-        ))}
+      <div class="mosaic">
+        {photos.map((p, i) => {
+          const size = ['big', 'small', 'small', 'wide'][i] ?? 'small';
+          return (
+            <a class:list={['tile', `tile-${size}`]} href={`${p.base}-1920.webp`} target="_blank" title={p.alt}>
+              <img src={`${p.base}-${size === 'small' ? 960 : 1920}.webp`} alt={p.alt} loading="lazy" width="960" height="720" />
+              {p.credit && <span class="tile-credit">© {p.credit}</span>}
+            </a>
+          );
+        })}
       </div>
     </section>
   )}

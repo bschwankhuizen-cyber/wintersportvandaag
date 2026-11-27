@@ -224,3 +224,16 @@ body { overflow-x: clip; }
 .readmore[open] summary { order: 2; }
 .readmore[open] { display: flex; flex-direction: column; }
 .readmore[open] summary { margin-top: 4px; }
+
+/* Fotomozaïek: groot (2x2), breed (2x1) en klein (1x1) */
+.mosaic { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(120px, 15vw, 200px); grid-auto-flow: dense; gap: 12px; }
+.tile { position: relative; display: block; border-radius: 16px; overflow: hidden; background: var(--sky); }
+.tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.tile:hover img { transform: scale(1.04); }
+.tile-big { grid-column: span 2; grid-row: span 2; }
+.tile-wide { grid-column: span 2; }
+.tile-credit { position: absolute; left: 8px; bottom: 8px; font-size: 0.68rem; color: #fff; background: rgba(0, 0, 0, 0.35); padding: 2px 7px; border-radius: 6px; }
+@media (max-width: 700px) {
+  .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 38vw; gap: 8px; }
+  .tile { border-radius: 12px; }
+}
