@@ -55,7 +55,7 @@ const points = place.weatherPoints.length
             if (d.sneeuwkwaliteit) meta.push('Sneeuw: ' + d.sneeuwkwaliteit);
             if (d.dalafdaling) meta.push('Dalafdaling: ' + d.dalafdaling);
             if (d.laatsteSneeuwval) meta.push('Laatste sneeuwval: ' + d.laatsteSneeuwval);
-            box.querySelector('.snow-meta').innerHTML = meta.join(' · ') + '<br>Bron: <a href="' + d.bronUrl + '" target="_blank" rel="noopener">' + d.bron + '</a>' + (d.bijgewerkt ? ', bijgewerkt ' + d.bijgewerkt : '');
+            box.querySelector('.snow-meta').textContent = meta.join(' · ');
             box.hidden = false;
             el.classList.add('has-snow');
           })
