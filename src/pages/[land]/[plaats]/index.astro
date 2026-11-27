@@ -99,13 +99,6 @@ const ld = [
           </details>
         )}
       </div>
-      <aside class="intro-facts">
-        <h3>{place.name} in het kort</h3>
-        <dl>{content.facts.map((f) => <><dt>{f.label}</dt><dd>{f.value}</dd></>)}</dl>
-        <h4>Ideaal voor</h4>
-        <ul class="audiences">{content.audiences.map((a) => <li>{a}</li>)}</ul>
-        <p class="small muted">Bronnen: {content.sources.map((src, i) => <>{i > 0 && ', '}<a href={src.url} rel="nofollow noopener" target="_blank">{src.name}</a></>)}. Gecontroleerd op {new Date(content.checked).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
-      </aside>
     </section>
   )}
 
@@ -124,6 +117,16 @@ const ld = [
       </div>
       {photos.some((p) => p.credit) && <p class="mosaic-credits">Foto's: {[...new Set(photos.map((p) => p.credit).filter(Boolean))].map((c) => `© ${c}`).join(', ')}</p>}
     </section>
+  )}
+
+  {content && (
+    <aside class="facts-wide">
+        <h3>{place.name} in het kort</h3>
+        <dl class="facts-grid">{content.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
+        <h4>Ideaal voor</h4>
+        <ul class="audiences">{content.audiences.map((a) => <li>{a}</li>)}</ul>
+        <p class="small muted">Bronnen: {content.sources.map((src, i) => <>{i > 0 && ', '}<a href={src.url} rel="nofollow noopener" target="_blank">{src.name}</a></>)}. Gecontroleerd op {new Date(content.checked).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+    </aside>
   )}
 
   <div id="sneeuw"><Weather place={place} /></div>

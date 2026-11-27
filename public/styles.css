@@ -244,3 +244,14 @@ body { overflow-x: clip; }
 .snow-meta a { color: inherit; }
 .weather.has-snow .stat-model-snow { display: none; }
 .mosaic-credits { font-size: 0.75rem; color: var(--muted); margin: 8px 0 0; }
+
+/* Intro in één kolom; feitenblok in de breedte onder de foto's */
+.intro { grid-template-columns: minmax(0, 1fr); }
+.facts-wide { background: #fff; border-radius: var(--radius); padding: 16px 20px; margin-top: 24px; box-shadow: 0 1px 3px rgba(11, 37, 69, 0.08); }
+.facts-wide h3 { margin: 0 0 12px; color: var(--navy); }
+.facts-wide h4 { margin: 16px 0 8px; font-size: 0.92rem; color: var(--navy); }
+.facts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 0; }
+.facts-grid div { background: var(--ice); border-radius: 10px; padding: 10px 12px; }
+.facts-grid dt { font-size: 0.78rem; color: var(--muted); }
+.facts-grid dd { margin: 2px 0 0; font-weight: 700; color: var(--navy); font-size: 0.95rem; }
+@media (max-width: 520px) { .facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
