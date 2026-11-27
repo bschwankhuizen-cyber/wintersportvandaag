@@ -14,9 +14,9 @@ export type PlaceContent = {
 
 export const PLACE_CONTENT: Record<string, PlaceContent> = {
   'oostenrijk/kaprun': {
-    heading: 'Kaprun: skiën van het dorp tot op de gletsjer',
+    heading: 'Kaprun: skidorp aan de voet van de Kitzsteinhorn-gletsjer',
     intro: [
-      'Kaprun is een van de weinige skidorpen in Oostenrijk waar je vanuit het dorpscentrum tot op een gletsjer kunt skiën. Boven het dorp ligt de <strong>Kitzsteinhorn (3.029 m)</strong>, het enige gletsjerskigebied van het Salzburgerland. Dat zorgt voor een van de langste seizoenen van de Alpen: in de winter van 2026/27 draaien de liften van <strong>10 oktober tot ongeveer half mei</strong>, afhankelijk van de sneeuw. Zoek je sneeuwzekerheid in de herfstvakantie, rond de kerst of juist laat in het voorjaar, dan zit je hier goed.',
+      'Kaprun is een van de weinige skidorpen in Oostenrijk met een gletsjer binnen handbereik: vanuit het dorpscentrum brengen de kabelbanen je in één doorgaande verbinding naar de <strong>Kitzsteinhorn (3.029 m)</strong>, het enige gletsjerskigebied van het Salzburgerland. Juist die hoogte maakt Kaprun interessant voor de kerst- en krokusvakantie: ook als er in lager gelegen skigebieden weinig sneeuw ligt, kun je op de gletsjer rekenen op goede pistes. Op de Kitzsteinhorn ski je grotendeels tussen de 2.000 en 3.000 meter.',
       'Het skigebied bestaat uit drie delen. De <strong>Kitzsteinhorn</strong> is het hooggelegen hart: 61 kilometer piste tussen 1.976 en 3.029 meter, 23 liften, brede gletsjerpistes en uitdagingen als de Black Mamba, met een helling tot 63 procent. Lager ligt de <strong>Maiskogel</strong> (768 tot 1.730 m), de familieberg aan de rand van het dorp met rustige afdalingen, gezellige hutten en een oefenhelling. Midden in Kaprun ligt de <strong>Lechnerberg</strong>, een kleine oefenweide waar de skischolen de jongste kinderen hun eerste bochten leren.',
       'Vanuit het centrum neem je de MK Maiskogelbahn en stap je over op de <strong>3K K-onnection</strong>, de langste kabelbaanverbinding van de Oostelijke Alpen, die je via de Maiskogel naar het gletsjergebied brengt. Wie in het dal bij Kesselfall vertrekt, gaat met de Gletscherjet direct omhoog.',
       'Kaprun is daarmee geschikt voor een breed publiek. <strong>Gezinnen en beginners</strong> starten overzichtelijk op de Maiskogel en de Lechnerberg, met het Maisi Park voor kinderen en de rodelbaan Maisi Flitzer. <strong>Sportieve skiërs</strong> maken kilometers op de gletsjer. <strong>Freestylers</strong> komen voor de snowparks en de superpipe met wanden van ruim zes meter, waar elk jaar internationale toppers trainen. <strong>Freeriders</strong> vinden vijf gemarkeerde off-piste routes vlak bij de liften, met een Freeride Info Base voor actuele lawine-informatie, en <strong>toerskiërs</strong> maken hoogtemeters op twee gemarkeerde routes langs de piste.',
@@ -25,16 +25,16 @@ export const PLACE_CONTENT: Record<string, PlaceContent> = {
     facts: [
       { label: 'Hoogte skigebied', value: '768 – 3.029 m' },
       { label: 'Kitzsteinhorn', value: '61 km piste, 23 liften' },
-      { label: 'Seizoen 2026/27', value: '10 okt – ca. half mei' },
+      { label: 'Sneeuwzekerheid', value: 'Gletsjer tot 3.029 m' },
       { label: 'Skipas', value: 'Ski ALPIN CARD: 408 km in 3 skigebieden' },
       { label: 'Freeride', value: '5 gemarkeerde routes' },
       { label: 'Freestyle', value: 'Snowparks + superpipe' },
       { label: 'Steilste piste', value: 'Black Mamba, tot 63%' }
     ],
-    audiences: ['Gezinnen', 'Beginners', 'Sportieve skiërs', 'Freestylers', 'Freeriders', 'Toerskiërs', 'Vroeg & laat in het seizoen'],
+    audiences: ['Gezinnen', 'Beginners', 'Sportieve skiërs', 'Freestylers', 'Freeriders', 'Toerskiërs'],
     tips: [
       'Het gletsjergebied ligt grotendeels boven de 2.000 meter: het is er vaak kouder en winderiger dan in het dal en de lucht is ijler. Neem een extra laag mee.',
-      'Tijdens de <strong>Dutchweek</strong> (13–16 januari en 3–6 maart 2027) zijn er feesten, livemuziek en activiteiten in Zell am See-Kaprun.'
+      'Twee keer per winter (in januari en maart) is er de <strong>Dutchweek</strong> in Zell am See-Kaprun, met feesten, livemuziek en activiteiten op en naast de piste.'
     ],
     sources: [
       { name: 'Kitzsteinhorn – winter', url: 'https://www.kitzsteinhorn.at/en/winter' },
