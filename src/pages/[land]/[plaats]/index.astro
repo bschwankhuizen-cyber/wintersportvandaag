@@ -8,6 +8,7 @@ import Weather from '../../../components/Weather.astro';
 import BookBlock from '../../../components/BookBlock.astro';
 import { breadcrumbLd } from '../../../lib/seo';
 import { mediaFor, srcset, ogImage } from '../../../lib/media';
+import { contentFor } from '../../../lib/content';
 import { camThumb, SITE } from '../../../config';
 import { places, liveCams, type Place } from '../../../lib/data';
 export function getStaticPaths() {
@@ -15,6 +16,7 @@ export function getStaticPaths() {
 }
 const { place } = Astro.props as { place: Place };
 const media = mediaFor(place.country.slug, place.slug);
+const content = contentFor(place.country.slug, place.slug);
 const crumbs = [
   { name: place.country.name, url: place.country.url },
   { name: place.region.name, url: place.region.url },
@@ -29,9 +31,10 @@ const nearby = place.region.places.filter((p) => p !== place && p.winter).slice(
 
 // Tegels in de hero: alles wat je op deze pagina (en de webcampagina) vindt.
 const tiles = [
+  ...(content ? [{ icon: '🏔️', label: 'Over het skigebied', href: '#over' }] : []),
   { icon: '📷', label: `${n} live webcam${n > 1 ? 's' : ''}`, href: place.webcamsUrl },
   { icon: '❄️', label: 'Sneeuw & weer', href: '#sneeuw' },
-  ...(photos.length ? [{ icon: '🏔️', label: `Foto's skigebied`, href: '#fotos' }] : []),
+  ...(photos.length ? [{ icon: '🖼️', label: `Foto's skigebied`, href: '#fotos' }] : []),
   ...(media.pisteMap ? [{ icon: '🗺️', label: 'Pistekaart', href: '#pistekaart' }] : []),
   { icon: '🏨', label: 'Accommodaties', href: '#accommodaties' },
   { icon: '🎿', label: 'Skiverhuur', href: '#skiverhuur' },
@@ -78,6 +81,28 @@ const ld = [
     )}
   </section>
 
+  {content && (
+    <section class="intro" id="over">
+      <div class="intro-text">
+        <h2>{content.heading}</h2>
+        {content.intro.map((p) => <p set:html={p} />)}
+        {content.tips && (
+          <div class="intro-tips">
+            <h3>Goed om te weten</h3>
+            <ul>{content.tips.map((t) => <li set:html={t} />)}</ul>
+          </div>
+        )}
+      </div>
+      <aside class="intro-facts">
+        <h3>{place.name} in het kort</h3>
+        <dl>{content.facts.map((f) => <><dt>{f.label}</dt><dd>{f.value}</dd></>)}</dl>
+        <h4>Ideaal voor</h4>
+        <ul class="audiences">{content.audiences.map((a) => <li>{a}</li>)}</ul>
+        <p class="small muted">Bronnen: {content.sources.map((src, i) => <>{i > 0 && ', '}<a href={src.url} rel="nofollow noopener" target="_blank">{src.name}</a></>)}. Gecontroleerd op {new Date(content.checked).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+      </aside>
+    </section>
+  )}
+
   <div id="sneeuw"><Weather place={place} /></div>
 
   <section>
@@ -94,8 +119,8 @@ const ld = [
       <div class="gallery">
         {photos.map((p) => (
           <figure>
-            <img src={`${p.base}-960.webp`} srcset={srcset(p)} sizes="(max-width: 700px) 100vw, 50vw" alt={p.alt} loading="lazy" width="960" height="718" />
-            <figcaption>{p.alt}{p.credit && <span class="muted"> · Foto: {p.credit}</span>}</figcaption>
+            <a href={`${p.base}-1920.webp`} target="_blank"><img src={`${p.base}-960.webp`} alt={p.alt} loading="lazy" width="960" height="720" /></a>
+            <figcaption>{p.alt}{p.credit && <span class="muted"> · © {p.credit}</span>}</figcaption>
           </figure>
         ))}
       </div>

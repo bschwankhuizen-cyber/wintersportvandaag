@@ -17,8 +17,22 @@ const kaprunHero: Photo = {
   alt: 'Skigebied Kitzsteinhorn boven Kaprun met verse sneeuw, pistes en de gondelbaan onder een strakblauwe lucht'
 };
 
+// Foto's uit de mediabank van Zell am See-Kaprun (media.zellamsee-kaprun.com). Gebruik is
+// toegestaan ter promotie van de regio, met vermelding van het copyright.
+const zk = (file: string, alt: string, credit: string): Photo => ({ base: `/img/plaatsen/kaprun/${file}`, alt, credit });
+const kaprunPhotos: Photo[] = [
+  zk('kitzsteinhorn-en-maiskogel', 'Uitzicht over de skigebieden Maiskogel en Kitzsteinhorn boven Kaprun', 'Zell am See-Kaprun'),
+  zk('pistes-kitzsteinhorn', 'Brede pistes op de Kitzsteinhorn met de top van de berg op de achtergrond', 'Zell am See-Kaprun Tourismus'),
+  zk('skien-op-de-gletsjer', 'Twee skiërs op een zonnige gletsjerpiste met de Kitzsteinhorn op de achtergrond', 'Kitzsteinhorn'),
+  zk('gondel-skigebied-kitzsteinhorn', 'Gondelbaan boven de pistes van het gletsjerskigebied Kitzsteinhorn', 'Zell am See-Kaprun'),
+  zk('winterstart-kitzsteinhorn', 'Lange, brede piste onder de top van de Kitzsteinhorn bij de start van het seizoen', 'Zell am See-Kaprun'),
+  zk('vers-geprepareerde-piste', 'Vers geprepareerde piste op de gletsjer met uitzicht over het dal van Zell am See', 'Zell am See-Kaprun'),
+  zk('poedersneeuw-freeride', 'Freerider in verse poedersneeuw naast de pistes van de Kitzsteinhorn', 'Kitzsteinhorn'),
+  zk('glacier-park-snowpark', 'Glacier Park met kickers en rails op het gletsjerplateau van de Kitzsteinhorn', 'Kitzsteinhorn')
+];
+
 export const PLACE_MEDIA: Record<string, PlaceMedia> = {
-  'oostenrijk/kaprun': { hero: kaprunHero, photos: [kaprunHero] }
+  'oostenrijk/kaprun': { hero: kaprunHero, photos: kaprunPhotos }
 };
 
 // Standaard hero voor plaatsen zonder eigen foto. Hoort niet bij één plaats, dus komt
