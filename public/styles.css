@@ -110,3 +110,33 @@ main.wrap { padding-bottom: 48px; min-height: 60vh; }
 .foot ul { list-style: none; padding: 0; margin: 8px 0; }
 .foot li { margin-bottom: 4px; }
 .copy { font-size: 0.8rem; color: #8fa3b8; margin-top: 20px; }
+
+/* Webcampagina: grote viewer + strip */
+.viewer { background: #000; border-radius: var(--radius); overflow: hidden; margin: 16px 0 12px; }
+.viewer .player { margin: 0; border-radius: 0; }
+.viewer:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
+.viewer:fullscreen .player { flex: 1; aspect-ratio: auto; }
+.viewer-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; color: #fff; background: var(--navy); flex-wrap: wrap; }
+.viewer-actions { display: flex; gap: 6px; }
+.chip-btn { background: rgba(255, 255, 255, 0.12); color: #fff; border: 0; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.chip-btn:hover { background: rgba(255, 255, 255, 0.25); }
+.cam-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.mini { text-decoration: none; color: inherit; background: #fff; border-radius: 10px; overflow: hidden; border: 2px solid transparent; display: flex; flex-direction: column; }
+.mini.active { border-color: var(--accent); }
+.mini .thumb { display: block; }
+.mini.off .thumb img { display: none; }
+.mini.off .thumb::after { content: '❄'; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 1.4rem; }
+.mini-name { font-size: 0.82rem; padding: 6px 8px; line-height: 1.3; }
+.mini-name em { color: var(--muted); font-style: normal; }
+@media (max-width: 520px) { .cam-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .mini-name { font-size: 0.72rem; } }
+
+/* Wintersport-hub */
+.place-hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; margin-top: 12px; }
+.place-hero-img { position: relative; display: block; border-radius: var(--radius); overflow: hidden; aspect-ratio: 16 / 9; background: linear-gradient(160deg, #cfdff0, #a9c3de); }
+.place-hero-img img { width: 100%; height: 100%; object-fit: cover; }
+.place-hero-img .badge { background: #d62828; }
+.jump { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.jump a { display: inline-block; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+.jump a:hover { border-color: var(--accent); }
+@media (max-width: 820px) { .place-hero { grid-template-columns: 1fr; gap: 8px; } .place-hero-text { order: -1; } }
+.player-start img, .place-hero-img img, .thumb img { color: transparent; }

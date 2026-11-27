@@ -1,0 +1,140 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import Weather from '../../../../components/Weather.astro';
+import BookBlock from '../../../../components/BookBlock.astro';
+import { breadcrumbLd } from '../../../../lib/seo';
+import { camThumb, camPano, camPlayer, SITE } from '../../../../config';
+import { places, liveCams, type Place } from '../../../../lib/data';
+export function getStaticPaths() {
+  return places.map((place) => ({ params: { land: place.country.slug, plaats: place.slug }, props: { place } }));
+}
+const { place } = Astro.props as { place: Place };
+const crumbs = [
+  { name: place.country.name, url: place.country.url },
+  { name: place.region.name, url: place.region.url },
+  ...(place.winter ? [{ name: place.name, url: place.hubUrl }] : []),
+  { name: place.winter ? 'Webcams' : `Webcams ${place.name}`, url: place.webcamsUrl }
+];
+const live = liveCams(place.cams);
+const main = live[0] ?? place.cams[0];
+const n = place.cams.length;
+const neighbours = place.region.places.filter((p) => p !== place).slice(0, 12);
+const title = `Webcam${n > 1 ? 's' : ''} ${place.name} live: actueel beeld${place.winter ? ' en sneeuw' : ''} | Wintersport Vandaag`;
+const description = `${n > 1 ? `Alle ${n} live webcams` : 'Live webcam'} in ${place.name} (${place.region.name}, ${place.country.name}): ${place.cams.slice(0, 4).map((c) => c.name).join(', ')}. Bekijk het actuele beeld${place.cams.some((c) => c.has360) ? ', 360°-panorama' : ''} en het weer van vandaag.`;
+const ld = [
+  breadcrumbLd(crumbs),
+  ...live.map((c) => ({
+    '@context': 'https://schema.org',
+    '@type': 'ImageObject',
+    name: `Webcam ${place.name} – ${c.name}`,
+    contentUrl: new URL(camThumb(c.id, 'large'), SITE.url).toString(),
+    creditText: 'feratel media technologies AG',
+    contentLocation: { '@type': 'Place', name: `${place.name}, ${place.country.name}` }
+  }))
+];
+const camData = place.cams.map((c) => ({
+  id: c.id,
+  name: c.name,
+  online: c.online,
+  img: c.online && c.hasImage ? camThumb(c.id, 'large') : null,
+  player: camPlayer(c.id),
+  pano: c.has360 && c.online ? camPlayer(c.id, true) : null
+}));
+---
+<Base title={title} description={description} noindex={live.length === 0} image={main && main.hasImage ? camThumb(main.id, 'large') : undefined} jsonld={ld}>
+  <Breadcrumbs items={crumbs} />
+  <h1>Webcam{n > 1 ? 's' : ''} {place.name}</h1>
+
+  <div class="viewer" id="viewer">
+    <div class="viewer-bar">
+      <strong id="viewer-name">{main.name}</strong>
+      <span class="viewer-actions">
+        <button type="button" id="viewer-pano" class="chip-btn" hidden>360° panorama</button>
+        <button type="button" id="viewer-fs" class="chip-btn">⛶ Volledig scherm</button>
+      </span>
+    </div>
+    <div class="player" id="viewer-stage"></div>
+  </div>
+
+  {n > 1 && (
+    <div class="cam-strip" id="cam-strip">
+      {place.cams.map((c) => (
+        <a href={`#cam-${c.id}`} class:list={['mini', { off: !(c.online && c.hasImage) }]} data-cam-id={c.id} aria-label={`Webcam ${c.name}`}>
+          <span class="thumb">
+            {c.online && c.hasImage && <img data-cam src={camThumb(c.id, 'small')} alt={`Webcam ${place.name} – ${c.name}`} loading="lazy" width="200" height="112" />}
+            {c.has360 && <span class="badge b360">360°</span>}
+          </span>
+          <span class="mini-name">{c.name}{!c.online && <em> (offline)</em>}</span>
+        </a>
+      ))}
+    </div>
+  )}
+
+  <p class="lead">
+    {n > 1 ? `Hier zie je alle ${n} live webcams van ${place.name}` : `Hier zie je de live webcam van ${place.name}`} in {place.region.name} ({place.country.name}).
+    De beelden worden ongeveer elke 10 minuten ververst. Klik op een webcam om hem groot te bekijken.
+    {place.winter && <> Meer over sneeuw, skipassen en accommodaties lees je op <a href={place.hubUrl}>wintersport in {place.name}</a>.</>}
+  </p>
+
+  <Weather place={place} />
+  {place.winter && <BookBlock place={place} />}
+
+  {neighbours.length > 0 && (
+    <section>
+      <h2>Meer webcams in {place.region.name}</h2>
+      <ul class="chips">{neighbours.map((p) => <li><a href={p.webcamsUrl}>{p.name}</a></li>)}</ul>
+    </section>
+  )}
+
+  <script is:inline define:vars={{ camData, mainId: main.id }}>
+    (function () {
+      var stage = document.getElementById('viewer-stage');
+      var nameEl = document.getElementById('viewer-name');
+      var panoBtn = document.getElementById('viewer-pano');
+      var current = null;
+      function byId(id) { for (var i = 0; i < camData.length; i++) if (camData[i].id === id) return camData[i]; return null; }
+      function frame(src, title) {
+        var f = document.createElement('iframe');
+        f.src = src; f.title = title; f.className = 'player-frame';
+        f.allow = 'fullscreen; autoplay'; f.allowFullscreen = true;
+        stage.innerHTML = ''; stage.appendChild(f);
+      }
+      function show(cam, autoplay) {
+        current = cam;
+        nameEl.textContent = cam.name;
+        panoBtn.hidden = !cam.pano;
+        stage.innerHTML = '';
+        if (!cam.online) { stage.innerHTML = '<div class="player-offline">Deze webcam is tijdelijk offline.</div>'; }
+        else if (autoplay) { frame(cam.player, 'Webcam ' + cam.name); }
+        else {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'player-start';
+          b.innerHTML = (cam.img ? '<img src="' + cam.img + '" alt="Webcam ' + cam.name.replace(/"/g, '') + '" width="960" height="540">' : '') + '<span class="play">▶ Live beeld bekijken</span>';
+          b.addEventListener('click', function () { frame(cam.player, 'Webcam ' + cam.name); });
+          stage.appendChild(b);
+        }
+        document.querySelectorAll('[data-cam-id]').forEach(function (a) { a.classList.toggle('active', Number(a.dataset.camId) === cam.id); });
+      }
+      panoBtn.addEventListener('click', function () { if (current && current.pano) frame(current.pano, '360° panorama ' + current.name); });
+      document.getElementById('viewer-fs').addEventListener('click', function () {
+        var v = document.getElementById('viewer');
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (v.requestFullscreen) v.requestFullscreen();
+        else if (v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+      });
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-cam-id]');
+        if (!a) return;
+        e.preventDefault();
+        var cam = byId(Number(a.dataset.camId));
+        if (!cam) return;
+        history.replaceState(null, '', '#cam-' + cam.id);
+        show(cam, false);
+        document.getElementById('viewer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      var m = /^#cam-(\d+)$/.exec(location.hash);
+      show((m && byId(Number(m[1]))) || byId(mainId), false);
+    })();
+  </script>
+</Base>

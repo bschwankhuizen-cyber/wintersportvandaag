@@ -73,14 +73,11 @@ pad, maximaal 3 niveaus diep, één canonieke URL per onderwerp.
 /oostenrijk/                        Landpagina: regio's, plaatsen, sneeuwoverzicht
 /oostenrijk/regio/tirol/            Regiopagina (aparte /regio/-namespace = geen botsing met plaatsnamen)
 
-/oostenrijk/solden/                 PLAATS-HUB: cams, weer, sneeuw, deals, skiverhuur, link naar soelden.nl
-/oostenrijk/solden/webcams/         Alle cams van Sölden (zoekterm "webcam sölden")
-/oostenrijk/solden/webcams/gaislachkogl/   Losse cam-pagina (long tail, groot beeld, tijdlapse)
-/oostenrijk/solden/weer/            Weer + sneeuwverwachting 7 dagen
-/oostenrijk/solden/skipas/          Skipasprijzen (alleen als er geen netwerksite is; anders kort + link)
-/oostenrijk/solden/pistekaart/      Pistekaart (idem)
-/oostenrijk/solden/accommodaties/   Accommodaties + skipas-pakketten (feeds + Booking.com)
-/oostenrijk/solden/skiverhuur/      Skiverhuur + skiles (affiliate)
+/oostenrijk/solden/                 "Wintersport in Sölden": sneeuw, weer, webcam-preview, boeken (alleen wintersportplaatsen)
+/oostenrijk/solden/webcams/         Alle cams van Sölden: grote player + kleine cams eronder (#cam-ID selecteert er één)
+/oostenrijk/solden/skipas/          Fase 2: skipasprijzen
+/oostenrijk/solden/pistekaart/      Fase 2: pistekaart
+(niet-wintersportplaatsen)          Geen wintersportplaats (bv. Wenen): alleen /webcams/, geen hub
 
 /nieuws/                            Sneeuwnieuws, openingsdata, seizoensupdates
 /nieuws/2026/11/eerste-sneeuw-tirol/

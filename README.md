@@ -21,5 +21,5 @@ npm run deploy         # build + deploy naar Cloudflare
 - `data/feratel-cams.json`: alle webcams (land, regio, plaats, cam-ID, status, tags)
 - `src/lib/data.ts`: datamodel, Nederlandse namen, koppeling plaats → netwerksite en morgenvertrekken-project
 - `src/config.ts`: Booking.com-ID (aid 312670), partnerlinks, feratel-URL's
-- `src/pages/`: `/`, `/webcams/`, `/[land]/`, `/[land]/regio/[regio]/`, `/[land]/[plaats]/`, `/[land]/[plaats]/webcams/[cam]/`
+- `src/pages/`: `/`, `/webcams/`, `/[land]/`, `/[land]/regio/[regio]/`, `/[land]/[plaats]/` (wintersport-hub), `/[land]/[plaats]/webcams/` (alle cams)
 - `worker/index.ts`: `/img/cam/:id.jpg` en `/img/pano/:id.jpg` (feratel-stills via https), `/api/weer?q=&cc=`

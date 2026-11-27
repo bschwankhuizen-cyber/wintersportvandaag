@@ -26,7 +26,7 @@ export type Cam = {
   hasImage: boolean;
   has360: boolean;
   place: Place;
-  url: string;
+  url: string; // webcampagina van de plaats met deze cam geselecteerd
 };
 
 export type Place = {
@@ -38,7 +38,9 @@ export type Place = {
   winter: boolean;
   networkSite: string | null; // eigen Webpact-site over deze plaats
   accommodationProject: string | null; // project in de morgenvertrekken wintersport-API
-  url: string;
+  hubUrl: string; // /land/plaats/ = "Wintersport in ..." (alleen voor wintersportplaatsen)
+  webcamsUrl: string; // /land/plaats/webcams/
+  url: string; // hoofdpagina: hubUrl voor wintersportplaatsen, anders webcamsUrl
 };
 
 export type Region = { name: string; nameDe: string; slug: string; country: Country; places: Place[]; url: string };
@@ -192,7 +194,9 @@ function build() {
         winter: false,
         networkSite: country.code === 'AUT' ? NETWORK[placeSlug] ?? null : null,
         accommodationProject: country.code === 'AUT' ? ACCOMMODATION[placeSlug] ?? null : null,
-        url: `/${country.slug}/${placeSlug}/`
+        hubUrl: `/${country.slug}/${placeSlug}/`,
+        webcamsUrl: `/${country.slug}/${placeSlug}/webcams/`,
+        url: ''
       };
       places.set(placeKey, place);
       region.places.push(place);
@@ -211,7 +215,7 @@ function build() {
       hasImage: r.image === 1,
       has360: r.has360,
       place,
-      url: `${place.url}webcams/${camSlug}/`
+      url: `${place.webcamsUrl}#cam-${r.id}`
     };
     place.cams.push(cam);
     cams.push(cam);
@@ -224,6 +228,7 @@ function build() {
     c.places.sort(byName);
     c.regions.forEach((r) => r.places.sort(byName));
   }
+  for (const p of places.values()) p.url = p.winter ? p.hubUrl : p.webcamsUrl;
   // Plaatsen met een live beeld eerst, offline cams achteraan.
   for (const p of places.values()) p.cams.sort((a, b) => Number(b.online && b.hasImage) - Number(a.online && a.hasImage));
 

@@ -1,77 +1,83 @@
 ---
+// "Wintersport in <plaats>": hoofdpagina per wintersportplaats. De webcams staan
+// op /webcams/; hier komt alles over wintersport in de plaats samen.
 import Base from '../../../layouts/Base.astro';
 import CamCard from '../../../components/CamCard.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import Weather from '../../../components/Weather.astro';
 import BookBlock from '../../../components/BookBlock.astro';
 import { breadcrumbLd } from '../../../lib/seo';
-import { camThumb, camPlayer, SITE } from '../../../config';
+import { camThumb, SITE } from '../../../config';
 import { places, liveCams, type Place } from '../../../lib/data';
 export function getStaticPaths() {
-  return places.map((place) => ({ params: { land: place.country.slug, plaats: place.slug }, props: { place } }));
+  return places.filter((p) => p.winter).map((place) => ({ params: { land: place.country.slug, plaats: place.slug }, props: { place } }));
 }
 const { place } = Astro.props as { place: Place };
 const crumbs = [
   { name: place.country.name, url: place.country.url },
   { name: place.region.name, url: place.region.url },
-  { name: place.name, url: place.url }
+  { name: place.name, url: place.hubUrl }
 ];
 const live = liveCams(place.cams);
-const main = live[0] ?? place.cams[0];
+const preview = (live.length ? live : place.cams).slice(0, 4);
+const hero = live[0];
 const n = place.cams.length;
-const neighbours = place.region.places.filter((p) => p !== place && p.winter === place.winter).slice(0, 12);
-const kind = place.winter ? 'wintersportplaats' : 'plaats';
-const title = `Webcam ${place.name} live: sneeuwhoogte en weer vandaag`;
-const description = `Bekijk ${n} live webcam${n > 1 ? 's' : ''} in ${place.name} (${place.region.name}, ${place.country.name}). Met actuele sneeuwhoogte, verse sneeuw, het weer voor 7 dagen en accommodaties.`;
+const nearby = place.region.places.filter((p) => p !== place && p.winter).slice(0, 12);
+const title = `Wintersport ${place.name}: sneeuw, webcams en accommodaties | Wintersport Vandaag`;
+const description = `Op wintersport in ${place.name} (${place.region.name}, ${place.country.name})? Bekijk de sneeuwhoogte, het weer, ${n} live webcam${n > 1 ? 's' : ''} en boek je accommodatie, skiverhuur en skiles.`;
 const ld = [
   breadcrumbLd(crumbs),
   {
     '@context': 'https://schema.org',
     '@type': 'TouristDestination',
     name: place.name,
-    url: new URL(place.url, SITE.url).toString(),
-    containedInPlace: { '@type': 'AdministrativeArea', name: place.region.name },
+    url: new URL(place.hubUrl, SITE.url).toString(),
+    touristType: 'Wintersport',
+    containedInPlace: { '@type': 'AdministrativeArea', name: `${place.region.name}, ${place.country.name}` },
     image: live.slice(0, 3).map((c) => new URL(camThumb(c.id, 'large'), SITE.url).toString())
   }
 ];
 ---
-<Base title={title} description={description} noindex={live.length === 0} image={main && camThumb(main.id, 'large')} jsonld={ld}>
+<Base title={title} description={description} image={hero ? camThumb(hero.id, 'large') : undefined} jsonld={ld}>
   <Breadcrumbs items={crumbs} />
-  <h1>Webcam {place.name}</h1>
-  <p class="lead">
-    {place.name} is een {kind} in {place.region.name} ({place.country.name}). Hier zie je {n === 1 ? 'de live webcam' : `alle ${n} live webcams`} van {place.name}, de actuele sneeuwhoogte en de weersverwachting voor de komende 7 dagen.
-  </p>
-
-  {main && (
-    <div class="player">
-      {main.online ? (
-        <button class="player-start" data-player={camPlayer(main.id)} data-title={`Webcam ${place.name} – ${main.name}`} type="button">
-          {main.hasImage && <img src={camThumb(main.id, 'large')} alt={`Live webcam ${place.name} – ${main.name}`} width="960" height="540" fetchpriority="high" />}
-          <span class="play">▶ Live beeld {main.name}</span>
-        </button>
-      ) : (
-        <div class="player-offline">Deze webcam is tijdelijk offline.</div>
-      )}
+  <section class="place-hero">
+    {hero && (
+      <a class="place-hero-img" href={hero.url}>
+        <img src={camThumb(hero.id, 'large')} alt={`${place.name} nu: webcam ${hero.name}`} width="960" height="540" fetchpriority="high" data-cam />
+        <span class="badge">Live · {hero.name}</span>
+      </a>
+    )}
+    <div class="place-hero-text">
+      <h1>Wintersport in {place.name}</h1>
+      <p class="lead">
+        {place.name} ligt in {place.region.name}, {place.country.name}. Bekijk hoeveel sneeuw er vandaag ligt, wat de
+        verwachting is voor de komende week en regel direct je accommodatie, ski's en skiles.
+      </p>
+      <ul class="jump">
+        <li><a href="#sneeuw">❄️ Sneeuw &amp; weer</a></li>
+        <li><a href={place.webcamsUrl}>📷 {n} webcam{n > 1 ? 's' : ''}</a></li>
+        <li><a href="#boeken">🏨 Accommodatie</a></li>
+        <li><a href="#boeken">🎿 Skiverhuur &amp; skiles</a></li>
+      </ul>
     </div>
-  )}
+  </section>
 
-  <a class="btn-inline" href="#boeken">Accommodatie in {place.name} zoeken ↓</a>
+  <div id="sneeuw"><Weather place={place} /></div>
 
-  <Weather place={place} />
-
-  {n > 1 && (
-    <section>
-      <h2>Alle webcams in {place.name}</h2>
-      <div class="grid">{place.cams.map((c) => <CamCard cam={c} showPlace={false} />)}</div>
-    </section>
-  )}
+  <section>
+    <div class="section-head">
+      <h2>Webcams {place.name}</h2>
+      <a href={place.webcamsUrl}>Alle {n} webcam{n > 1 ? 's' : ''} bekijken →</a>
+    </div>
+    <div class="grid">{preview.map((c) => <CamCard cam={c} showPlace={false} />)}</div>
+  </section>
 
   <BookBlock place={place} />
 
-  {neighbours.length > 0 && (
+  {nearby.length > 0 && (
     <section>
-      <h2>Meer webcams in {place.region.name}</h2>
-      <ul class="chips">{neighbours.map((p) => <li><a href={p.url}>{p.name}</a></li>)}</ul>
+      <h2>Andere wintersportplaatsen in {place.region.name}</h2>
+      <ul class="chips">{nearby.map((p) => <li><a href={p.hubUrl}>{p.name}</a></li>)}</ul>
     </section>
   )}
 </Base>

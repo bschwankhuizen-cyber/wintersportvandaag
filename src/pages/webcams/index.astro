@@ -16,7 +16,7 @@ const crumbs = [{ name: 'Webcams', url: '/webcams/' }];
       <h2><a href={country.url}>{country.name}</a></h2>
       {country.places.map((p) => (
         <div class="cam-place" data-search={`${p.name} ${p.region.name} ${p.region.nameDe} ${p.cams.map((c) => c.name).join(' ')}`.toLowerCase()}>
-          <h3><a href={p.url}>{p.name}</a> <span class="muted small">{p.region.name} · {p.cams.length} webcam{p.cams.length > 1 ? 's' : ''}</span></h3>
+          <h3><a href={p.webcamsUrl}>{p.name}</a> <span class="muted small">{p.region.name} · {p.cams.length} webcam{p.cams.length > 1 ? 's' : ''}</span></h3>
           <div class="grid">{p.cams.map((c) => <CamCard cam={c} showPlace={false} />)}</div>
         </div>
       ))}
