@@ -62,10 +62,13 @@ const camData = place.cams.map((c) => ({
       {place.cams.map((c) => (
         <a href={`#cam-${c.id}`} class:list={['mini', { off: !(c.online && c.hasImage) }]} data-cam-id={c.id} aria-label={`Webcam ${c.name}`}>
           <span class="thumb">
-            {c.online && c.hasImage && <img data-cam src={camThumb(c.id, 'small')} alt={`Webcam ${place.name} – ${c.name}`} loading="lazy" width="200" height="112" />}
+            {c.online && c.hasImage && <img data-cam src={camThumb(c.id, 'large')} alt={`Webcam ${place.name} – ${c.name}`} loading="lazy" width="640" height="360" />}
             {c.has360 && <span class="badge b360">360°</span>}
           </span>
-          <span class="mini-name">{c.name}{!c.online && <em> (offline)</em>}</span>
+          <span class="mini-body">
+            <strong>{c.name}{!c.online && <em> (offline)</em>}</strong>
+            <span class="muted">{place.name}{c.altitude ? ` · ${c.altitude} m` : ''}</span>
+          </span>
         </a>
       ))}
     </div>
@@ -131,7 +134,10 @@ const camData = place.cams.map((c) => ({
         if (!cam) return;
         history.replaceState(null, '', '#cam-' + cam.id);
         show(cam, true);
-        document.getElementById('viewer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Tot precies de bovenrand van de player scrollen, onder de vaste menubalk door.
+        var header = document.querySelector('.top');
+        var y = document.getElementById('viewer').getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0) - 8;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
       });
       var m = /^#cam-(\d+)$/.exec(location.hash);
       show((m && byId(Number(m[1]))) || byId(mainId), true);

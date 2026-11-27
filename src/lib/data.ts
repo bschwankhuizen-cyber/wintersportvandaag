@@ -15,6 +15,7 @@ type RawCam = {
   tags: string[];
   has360: boolean;
   feratelUrl: string | null;
+  altitude?: number | null;
 };
 
 export type Cam = {
@@ -25,6 +26,7 @@ export type Cam = {
   online: boolean;
   hasImage: boolean;
   has360: boolean;
+  altitude: number | null; // hoogte in meters, zodra de bron die levert
   place: Place;
   url: string; // webcampagina van de plaats met deze cam geselecteerd
 };
@@ -214,6 +216,7 @@ function build() {
       online: r.status === 0,
       hasImage: r.image === 1,
       has360: r.has360,
+      altitude: r.altitude ?? null,
       place,
       url: `${place.webcamsUrl}#cam-${r.id}`
     };
