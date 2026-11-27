@@ -47,7 +47,7 @@ const points = place.weatherPoints.length
         el.querySelector('.weather-days').innerHTML = (top.daily || []).map(function (d) {
           var day = DAY[new Date(d.date + 'T12:00:00').getDay()];
           return '<div class="day"><span>' + day + '</span><b>' + ICON(d.weatherCode) + '</b><span>' + Math.round(d.tMax) + '° / ' + Math.round(d.tMin) + '°</span>' +
-            '<span class="snow">' + (d.snowfallCm > 0 ? '❄ ' + Math.round(d.snowfallCm) + ' cm' : '&nbsp;') + '</span></div>';
+            '<span class="snow">' + (d.snowfallCm >= 0.5 ? '❄ ' + Math.round(d.snowfallCm) + ' cm' : '&nbsp;') + '</span></div>';
         }).join('');
       }).catch(function () { el.querySelector('.weather-now').innerHTML = '<span class="muted">Weer is nu niet beschikbaar.</span>'; });
     });
