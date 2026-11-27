@@ -1,9 +1,8 @@
 // Cloudflare Worker voor wintersportvandaag.nl
 //
 // - Statische pagina's (Astro-build in ./dist) via de ASSETS-binding.
-// - /img/cam/:id.jpg, /img/pano/:id.jpg: webcambeelden van feratel. Die zijn alleen
-//   via http beschikbaar; we halen ze hier op en serveren ze over https (geen
-//   mixed content), met een korte cache.
+// - /img/cam/:id.jpg, /img/pano/:id.jpg: webcambeelden van feratel, via onze eigen
+//   domeinnaam (https, eigen cache); upstream eerst https, anders http.
 // - /api/weer?q=Sölden&cc=AT: weer, sneeuwhoogte en sneeuwverwachting via Open-Meteo.
 
 interface Env {
@@ -17,11 +16,13 @@ const GEO_TTL = 60 * 60 * 24 * 30;
 
 async function camImage(kind: 'cam' | 'pano', id: string, t: string | null): Promise<Response> {
   const size = t === '36' || t === '38' ? `t=${t}&` : '';
-  const src =
+  const path =
     kind === 'cam'
-      ? `http://wtvthmb.feratel.com/thumbnails/${id}.jpeg?${size}${DESIGN}`
-      : `http://wtvpanothumb.feratel.com/panothumb/${id}.jpeg?${DESIGN}`;
-  const upstream = await fetch(src, { cf: { cacheTtl: IMG_TTL, cacheEverything: true } }).catch(() => null);
+      ? `wtvthmb.feratel.com/thumbnails/${id}.jpeg?${size}${DESIGN}`
+      : `wtvpanothumb.feratel.com/panothumb/${id}.jpeg?${DESIGN}`;
+  const get = (scheme: string) => fetch(`${scheme}://${path}`, { cf: { cacheTtl: IMG_TTL, cacheEverything: true } }).catch(() => null);
+  let upstream = await get('https');
+  if (!upstream || !upstream.ok) upstream = await get('http');
   const type = upstream?.headers.get('content-type') ?? '';
   if (!upstream || !upstream.ok || !type.startsWith('image/')) {
     return new Response('Geen beeld', { status: 404, headers: { 'cache-control': 'public, max-age=300' } });
