@@ -12,6 +12,7 @@ interface Props {
 const { title, description, noindex = false, image, jsonld = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).toString();
 const nav = countries.filter((c) => ['AUT', 'ITA', 'CHE', 'DEU'].includes(c.code));
+const BUILD = Date.now().toString(36);
 const year = new Date().getFullYear();
 ---
 
@@ -42,7 +43,7 @@ const year = new Date().getFullYear();
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://webtv.feratel.com" />
     {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href={`/styles.css?v=${BUILD}`} />
   </head>
   <body>
     <header class="top">
