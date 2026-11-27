@@ -4,6 +4,7 @@
 import Base from '../../../layouts/Base.astro';
 import CamCard from '../../../components/CamCard.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Icon from '../../../components/Icon.astro';
 import Weather from '../../../components/Weather.astro';
 import BookBlock from '../../../components/BookBlock.astro';
 import { breadcrumbLd } from '../../../lib/seo';
@@ -31,14 +32,14 @@ const nearby = place.region.places.filter((p) => p !== place && p.winter).slice(
 
 // Tegels in de hero: alles wat je op deze pagina (en de webcampagina) vindt.
 const tiles = [
-  ...(content ? [{ icon: '🏔️', label: 'Over het skigebied', href: '#over' }] : []),
-  { icon: '📷', label: `${n} live webcam${n > 1 ? 's' : ''}`, href: place.webcamsUrl },
-  { icon: '❄️', label: 'Sneeuw & weer', href: '#sneeuw' },
-  ...(photos.length ? [{ icon: '🖼️', label: `Foto's skigebied`, href: '#fotos' }] : []),
-  ...(media.pisteMap ? [{ icon: '🗺️', label: 'Pistekaart', href: '#pistekaart' }] : []),
-  { icon: '🏨', label: 'Accommodaties', href: '#accommodaties' },
-  { icon: '🎿', label: 'Skiverhuur', href: '#skiverhuur' },
-  { icon: '⛷️', label: 'Skiles', href: '#skiles' }
+  ...(content ? [{ icon: 'mountain', label: 'Over het skigebied', href: '#over' }] : []),
+  { icon: 'webcam', label: `${n} live webcam${n > 1 ? 's' : ''}`, href: place.webcamsUrl },
+  { icon: 'snow', label: 'Sneeuw & weer', href: '#sneeuw' },
+  ...(photos.length ? [{ icon: 'photos', label: `Foto's skigebied`, href: '#fotos' }] : []),
+  ...(media.pisteMap ? [{ icon: 'map', label: 'Pistekaart', href: '#pistekaart' }] : []),
+  { icon: 'bed', label: 'Accommodaties', href: '#accommodaties' },
+  { icon: 'skis', label: 'Skiverhuur', href: '#skiverhuur' },
+  { icon: 'skier', label: 'Skiles', href: '#skiles' }
 ];
 
 const title = `Wintersport ${place.name}: sneeuw, webcams, foto's en accommodaties | Wintersport Vandaag`;
@@ -70,7 +71,7 @@ const ld = [
         Alles voor je wintersport in {place.name}: de sneeuw en het weer van vandaag, live webcams{photos.length ? ", foto's van het skigebied" : ''} en direct je accommodatie, ski's en skiles regelen.
       </p>
       <ul class="hub-tiles">
-        {tiles.map((t) => <li><a href={t.href}><span aria-hidden="true">{t.icon}</span>{t.label}</a></li>)}
+        {tiles.map((t) => <li><a href={t.href}><Icon name={t.icon} />{t.label}</a></li>)}
       </ul>
     </div>
     {liveCam && !content && (
