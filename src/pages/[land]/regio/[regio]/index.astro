@@ -1,0 +1,28 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CamCard from '../../../../components/CamCard.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import { breadcrumbLd } from '../../../../lib/seo';
+import { regions, liveCams, type Region } from '../../../../lib/data';
+export function getStaticPaths() {
+  return regions.map((region) => ({ params: { land: region.country.slug, regio: region.slug }, props: { region } }));
+}
+const { region } = Astro.props as { region: Region };
+const crumbs = [{ name: region.country.name, url: region.country.url }, { name: region.name, url: region.url }];
+const camCount = region.places.reduce((s, p) => s + p.cams.length, 0);
+const sorted = [...region.places].sort((a, b) => Number(b.winter) - Number(a.winter) || a.name.localeCompare(b.name, 'nl'));
+---
+<Base title={`Webcams ${region.name} (${region.country.name}): live beeld en sneeuw | Wintersport Vandaag`} description={`Alle ${camCount} live webcams in ${region.name}, ${region.country.name}. Bekijk per plaats het actuele beeld, de sneeuwhoogte en het weer.`} jsonld={[breadcrumbLd(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <h1>Webcams {region.name}</h1>
+  <p class="lead">{camCount} webcams in {region.places.length} plaats{region.places.length > 1 ? 'en' : ''} in {region.name}, {region.country.name}.</p>
+  {sorted.map((p) => {
+    const live = liveCams(p.cams);
+    return (
+      <section class="cam-place">
+        <h2><a href={p.url}>{p.name}</a> <span class="muted small">{p.cams.length} webcam{p.cams.length > 1 ? 's' : ''}</span></h2>
+        <div class="grid">{(live.length ? live : p.cams).slice(0, 4).map((c) => <CamCard cam={c} showPlace={false} />)}</div>
+      </section>
+    );
+  })}
+</Base>

@@ -1,0 +1,133 @@
+// Cloudflare Worker voor wintersportvandaag.nl
+//
+// - Statische pagina's (Astro-build in ./dist) via de ASSETS-binding.
+// - /img/cam/:id.jpg, /img/pano/:id.jpg: webcambeelden van feratel. Die zijn alleen
+//   via http beschikbaar; we halen ze hier op en serveren ze over https (geen
+//   mixed content), met een korte cache.
+// - /api/weer?q=Sölden&cc=AT: weer, sneeuwhoogte en sneeuwverwachting via Open-Meteo.
+
+interface Env {
+  ASSETS: Fetcher;
+}
+
+const DESIGN = 'dcsdesign=WTP_united-orange.com&design=v5';
+const IMG_TTL = 600; // 10 minuten: de stills verversen ongeveer elke 10 minuten
+const WEATHER_TTL = 3600;
+const GEO_TTL = 60 * 60 * 24 * 30;
+
+async function camImage(kind: 'cam' | 'pano', id: string, t: string | null): Promise<Response> {
+  const size = t === '36' || t === '38' ? `t=${t}&` : '';
+  const src =
+    kind === 'cam'
+      ? `http://wtvthmb.feratel.com/thumbnails/${id}.jpeg?${size}${DESIGN}`
+      : `http://wtvpanothumb.feratel.com/panothumb/${id}.jpeg?${DESIGN}`;
+  const upstream = await fetch(src, { cf: { cacheTtl: IMG_TTL, cacheEverything: true } }).catch(() => null);
+  const type = upstream?.headers.get('content-type') ?? '';
+  if (!upstream || !upstream.ok || !type.startsWith('image/')) {
+    return new Response('Geen beeld', { status: 404, headers: { 'cache-control': 'public, max-age=300' } });
+  }
+  return new Response(upstream.body, {
+    headers: {
+      'content-type': type,
+      'cache-control': `public, max-age=${IMG_TTL}, stale-while-revalidate=600`,
+      'access-control-allow-origin': '*'
+    }
+  });
+}
+
+async function cachedJson(key: string, ttl: number, load: () => Promise<unknown>): Promise<unknown> {
+  const cache = caches.default;
+  const req = new Request(`https://cache.wintersportvandaag.nl/${key}`);
+  const hit = await cache.match(req);
+  if (hit) return hit.json();
+  const data = await load();
+  await cache.put(req, new Response(JSON.stringify(data), { headers: { 'cache-control': `public, max-age=${ttl}` } }));
+  return data;
+}
+
+type Geo = { latitude: number; longitude: number; elevation?: number; name: string } | null;
+
+async function geocode(q: string, cc: string): Promise<Geo> {
+  return (await cachedJson(`geo/${cc}/${encodeURIComponent(q.toLowerCase())}`, GEO_TTL, async () => {
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=de&format=json${cc ? `&countryCode=${cc}` : ''}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const json = (await res.json()) as { results?: (Geo & { country_code?: string })[] };
+    const hit = json.results?.find((r) => !cc || r?.country_code === cc) ?? json.results?.[0];
+    return hit ? { latitude: hit.latitude, longitude: hit.longitude, elevation: hit.elevation, name: hit.name } : null;
+  })) as Geo;
+}
+
+async function weather(q: string, cc: string): Promise<Response> {
+  const geo = await geocode(q, cc);
+  if (!geo) return json({ error: 'plaats niet gevonden' }, 404, 3600);
+  const data = await cachedJson(`weer/${geo.latitude.toFixed(2)},${geo.longitude.toFixed(2)}`, WEATHER_TTL, async () => {
+    const params = new URLSearchParams({
+      latitude: String(geo.latitude),
+      longitude: String(geo.longitude),
+      current: 'temperature_2m,weather_code,snow_depth,wind_speed_10m',
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,sunshine_duration',
+      timezone: 'Europe/Amsterdam',
+      forecast_days: '7'
+    });
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+    if (!res.ok) throw new Error(`open-meteo ${res.status}`);
+    const w = (await res.json()) as any;
+    return {
+      place: geo.name,
+      elevation: geo.elevation ?? w.elevation ?? null,
+      current: {
+        temperature: w.current?.temperature_2m ?? null,
+        weatherCode: w.current?.weather_code ?? null,
+        snowDepthCm: w.current?.snow_depth != null ? Math.round(w.current.snow_depth * 100) : null,
+        windKmh: w.current?.wind_speed_10m ?? null
+      },
+      daily: (w.daily?.time ?? []).map((date: string, i: number) => ({
+        date,
+        weatherCode: w.daily.weather_code[i],
+        tMax: w.daily.temperature_2m_max[i],
+        tMin: w.daily.temperature_2m_min[i],
+        snowfallCm: w.daily.snowfall_sum[i],
+        sunHours: Math.round((w.daily.sunshine_duration[i] ?? 0) / 360) / 10
+      })),
+      updated: new Date().toISOString()
+    };
+  });
+  return json(data, 200, 900);
+}
+
+function json(data: unknown, status = 200, maxAge = 0): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': `public, max-age=${maxAge}` }
+  });
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    // www → kaal domein
+    if (url.hostname === 'www.wintersportvandaag.nl') {
+      url.hostname = 'wintersportvandaag.nl';
+      return Response.redirect(url.toString(), 301);
+    }
+
+    const img = /^\/img\/(cam|pano)\/(\d{1,7})\.jpg$/.exec(url.pathname);
+    if (img) return camImage(img[1] as 'cam' | 'pano', img[2], url.searchParams.get('t'));
+
+    if (url.pathname === '/api/weer') {
+      const q = (url.searchParams.get('q') ?? '').slice(0, 80);
+      const cc = (url.searchParams.get('cc') ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
+      if (!q) return json({ error: 'q ontbreekt' }, 400);
+      try {
+        return await weather(q, cc);
+      } catch (e) {
+        return json({ error: 'weer tijdelijk niet beschikbaar' }, 502);
+      }
+    }
+
+    if (url.pathname.startsWith('/api/')) return json({ error: 'niet gevonden' }, 404);
+    return env.ASSETS.fetch(request);
+  }
+} satisfies ExportedHandler<Env>;

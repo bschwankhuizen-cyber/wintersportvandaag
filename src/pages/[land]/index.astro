@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import CamCard from '../../components/CamCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { breadcrumbLd } from '../../lib/seo';
+import { countries, liveCams, type Country } from '../../lib/data';
+export function getStaticPaths() {
+  return countries.map((country) => ({ params: { land: country.slug }, props: { country } }));
+}
+const { country } = Astro.props as { country: Country };
+const crumbs = [{ name: country.name, url: country.url }];
+const winter = country.places.filter((p) => p.winter);
+const other = country.places.filter((p) => !p.winter);
+const highlight = winter.map((p) => liveCams(p.cams)[0]).filter(Boolean).slice(0, 8);
+const camCount = country.places.reduce((s, p) => s + p.cams.length, 0);
+---
+<Base title={`Webcams ${country.name} live: sneeuw en weer vandaag | Wintersport Vandaag`} description={`${camCount} live webcams in ${country.places.length} plaatsen in ${country.name}. Bekijk de sneeuw, het weer en de pistes van vandaag per regio en skigebied.`} jsonld={[breadcrumbLd(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <h1>Webcams {country.name}</h1>
+  <p class="lead">{camCount} live webcams in {country.places.length} plaatsen{winter.length ? `, waarvan ${winter.length} wintersportplaatsen` : ''}. Kies een regio of plaats voor het actuele beeld, de sneeuwhoogte en de weersverwachting.</p>
+  {highlight.length > 0 && <div class="grid">{highlight.map((c) => <CamCard cam={c} />)}</div>}
+  <h2>Regio's</h2>
+  <ul class="chips">{country.regions.map((r) => <li><a href={r.url}>{r.name} <span class="muted">({r.places.length})</span></a></li>)}</ul>
+  {winter.length > 0 && (<><h2>Wintersportplaatsen in {country.name}</h2><ul class="cols">{winter.map((p) => <li><a href={p.url}>{p.name}</a> <span class="muted small">{p.region.name}</span></li>)}</ul></>)}
+  {other.length > 0 && (<><h2>Overige plaatsen</h2><ul class="cols">{other.map((p) => <li><a href={p.url}>{p.name}</a> <span class="muted small">{p.region.name}</span></li>)}</ul></>)}
+</Base>

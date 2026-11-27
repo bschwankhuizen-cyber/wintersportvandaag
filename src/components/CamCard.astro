@@ -1,0 +1,18 @@
+---
+import type { Cam } from '../lib/data';
+import { camThumb } from '../config';
+interface Props { cam: Cam; showPlace?: boolean }
+const { cam, showPlace = true } = Astro.props;
+const live = cam.online && cam.hasImage;
+---
+<a class="card" href={cam.url}>
+  <div class:list={['thumb', { 'no-img': !live }]}>
+    {live && <img data-cam src={camThumb(cam.id, 'medium')} alt={`Webcam ${cam.place.name} – ${cam.name}`} loading="lazy" decoding="async" width="320" height="180" />}
+    <span class="badge">{live ? 'Live' : 'Offline'}</span>
+    {cam.has360 && <span class="badge b360">360°</span>}
+  </div>
+  <div class="card-body">
+    <strong>{cam.name}</strong>
+    {showPlace && <span class="muted">{cam.place.name} · {cam.place.region.name}</span>}
+  </div>
+</a>

@@ -1,0 +1,77 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CamCard from '../../../components/CamCard.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Weather from '../../../components/Weather.astro';
+import BookBlock from '../../../components/BookBlock.astro';
+import { breadcrumbLd } from '../../../lib/seo';
+import { camThumb, camPlayer, SITE } from '../../../config';
+import { places, liveCams, type Place } from '../../../lib/data';
+export function getStaticPaths() {
+  return places.map((place) => ({ params: { land: place.country.slug, plaats: place.slug }, props: { place } }));
+}
+const { place } = Astro.props as { place: Place };
+const crumbs = [
+  { name: place.country.name, url: place.country.url },
+  { name: place.region.name, url: place.region.url },
+  { name: place.name, url: place.url }
+];
+const live = liveCams(place.cams);
+const main = live[0] ?? place.cams[0];
+const n = place.cams.length;
+const neighbours = place.region.places.filter((p) => p !== place && p.winter === place.winter).slice(0, 12);
+const kind = place.winter ? 'wintersportplaats' : 'plaats';
+const title = `Webcam ${place.name} live: sneeuwhoogte en weer vandaag`;
+const description = `Bekijk ${n} live webcam${n > 1 ? 's' : ''} in ${place.name} (${place.region.name}, ${place.country.name}). Met actuele sneeuwhoogte, verse sneeuw, het weer voor 7 dagen en accommodaties.`;
+const ld = [
+  breadcrumbLd(crumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TouristDestination',
+    name: place.name,
+    url: new URL(place.url, SITE.url).toString(),
+    containedInPlace: { '@type': 'AdministrativeArea', name: place.region.name },
+    image: live.slice(0, 3).map((c) => new URL(camThumb(c.id, 'large'), SITE.url).toString())
+  }
+];
+---
+<Base title={title} description={description} noindex={live.length === 0} image={main && camThumb(main.id, 'large')} jsonld={ld}>
+  <Breadcrumbs items={crumbs} />
+  <h1>Webcam {place.name}</h1>
+  <p class="lead">
+    {place.name} is een {kind} in {place.region.name} ({place.country.name}). Hier zie je {n === 1 ? 'de live webcam' : `alle ${n} live webcams`} van {place.name}, de actuele sneeuwhoogte en de weersverwachting voor de komende 7 dagen.
+  </p>
+
+  {main && (
+    <div class="player">
+      {main.online ? (
+        <button class="player-start" data-player={camPlayer(main.id)} data-title={`Webcam ${place.name} – ${main.name}`} type="button">
+          {main.hasImage && <img src={camThumb(main.id, 'large')} alt={`Live webcam ${place.name} – ${main.name}`} width="960" height="540" fetchpriority="high" />}
+          <span class="play">▶ Live beeld {main.name}</span>
+        </button>
+      ) : (
+        <div class="player-offline">Deze webcam is tijdelijk offline.</div>
+      )}
+    </div>
+  )}
+
+  <a class="btn-inline" href="#boeken">Accommodatie in {place.name} zoeken ↓</a>
+
+  <Weather place={place} />
+
+  {n > 1 && (
+    <section>
+      <h2>Alle webcams in {place.name}</h2>
+      <div class="grid">{place.cams.map((c) => <CamCard cam={c} showPlace={false} />)}</div>
+    </section>
+  )}
+
+  <BookBlock place={place} />
+
+  {neighbours.length > 0 && (
+    <section>
+      <h2>Meer webcams in {place.region.name}</h2>
+      <ul class="chips">{neighbours.map((p) => <li><a href={p.url}>{p.name}</a></li>)}</ul>
+    </section>
+  )}
+</Base>

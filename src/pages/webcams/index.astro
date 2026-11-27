@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import CamCard from '../../components/CamCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { breadcrumbLd } from '../../lib/seo';
+import { countries, cams } from '../../lib/data';
+const crumbs = [{ name: 'Webcams', url: '/webcams/' }];
+---
+<Base title="Alle wintersport webcams live | Wintersport Vandaag" description={`Overzicht van ${cams.length} live webcams in Oostenrijk, Italië, Zwitserland, Duitsland en meer. Zoek op plaats en bekijk direct het actuele beeld.`} jsonld={[breadcrumbLd(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <h1>Alle webcams</h1>
+  <input id="cam-filter" class="filter" type="search" placeholder="Filter op plaats, regio of webcam…" aria-label="Filter webcams" />
+  <p id="cam-empty" class="muted" hidden>Geen webcams gevonden.</p>
+  {countries.map((country) => (
+    <section class="cam-country" data-country>
+      <h2><a href={country.url}>{country.name}</a></h2>
+      {country.places.map((p) => (
+        <div class="cam-place" data-search={`${p.name} ${p.region.name} ${p.region.nameDe} ${p.cams.map((c) => c.name).join(' ')}`.toLowerCase()}>
+          <h3><a href={p.url}>{p.name}</a> <span class="muted small">{p.region.name} · {p.cams.length} webcam{p.cams.length > 1 ? 's' : ''}</span></h3>
+          <div class="grid">{p.cams.map((c) => <CamCard cam={c} showPlace={false} />)}</div>
+        </div>
+      ))}
+    </section>
+  ))}
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('cam-filter');
+      var norm = function (s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+      var places = Array.prototype.map.call(document.querySelectorAll('.cam-place'), function (el) { return { el: el, text: norm(el.dataset.search) }; });
+      function apply() {
+        var q = norm(input.value.trim()), shown = 0;
+        places.forEach(function (p) { var ok = !q || p.text.indexOf(q) >= 0; p.el.hidden = !ok; if (ok) shown++; });
+        document.querySelectorAll('[data-country]').forEach(function (s) { s.hidden = !s.querySelector('.cam-place:not([hidden])'); });
+        document.getElementById('cam-empty').hidden = shown > 0;
+      }
+      input.addEventListener('input', apply);
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) { input.value = q; apply(); }
+    })();
+  </script>
+</Base>

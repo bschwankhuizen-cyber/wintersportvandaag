@@ -1,0 +1,8 @@
+---
+interface Props { items: { name: string; url: string }[] }
+const { items } = Astro.props;
+---
+<nav class="crumbs" aria-label="Kruimelpad">
+  <a href="/">Home</a>
+  {items.map((i, idx) => (idx === items.length - 1 ? <span>{i.name}</span> : <a href={i.url}>{i.name}</a>))}
+</nav>

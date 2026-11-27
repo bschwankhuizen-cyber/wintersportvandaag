@@ -1,6 +1,8 @@
 # wintersportvandaag.nl: concept
 
-> Status: concept, nog niet gebouwd. Eerst akkoord op positionering, URL-structuur en fasering.
+> Status: fase 1 gebouwd (Astro + Worker). Besluiten: feratel-licentie loopt via United Orange B.V.,
+> Astro akkoord, Booking.com aid=312670, plaatsen met een netwerksite krijgen gewoon volledige content
+> (wel een link naar de netwerksite in het boekblok).
 
 ## 1. Positionering: de "vandaag"-laag boven het Webpact-netwerk
 

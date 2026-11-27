@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import CamCard from '../components/CamCard.astro';
+import { SITE } from '../config';
+import { countries, featuredPlaces, liveCams, cams, places } from '../lib/data';
+const featuredCams = featuredPlaces.map((p) => liveCams(p.cams)[0]).filter(Boolean);
+const winterPlaces = places.filter((p) => p.winter).length;
+const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url }];
+---
+<Base title="Wintersport Vandaag: live webcams, sneeuwhoogte en weer" description={SITE.description} jsonld={ld}>
+  <section class="hero">
+    <h1>Hoe ligt de sneeuw vandaag?</h1>
+    <p class="lead">Bekijk {cams.length.toLocaleString('nl-NL')} live webcams in {winterPlaces} wintersportplaatsen, met sneeuwhoogte, verse sneeuw en het weer voor de komende 7 dagen.</p>
+    <form class="search" action="/webcams/" method="get" role="search">
+      <input type="search" name="q" placeholder="Zoek een plaats, bv. Sölden of Ischgl" aria-label="Zoek een plaats" />
+      <button type="submit">Zoeken</button>
+    </form>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Populaire skigebieden live</h2><a href="/webcams/">Alle webcams →</a></div>
+    <div class="grid">{featuredCams.map((c) => <CamCard cam={c} />)}</div>
+  </section>
+
+  <section>
+    <h2>Webcams per land</h2>
+    <div class="country-grid">
+      {countries.map((c) => (
+        <a class="country" href={c.url}>
+          <strong>{c.name}</strong>
+          <span class="muted">{c.places.length} plaatsen · {c.places.reduce((s, p) => s + p.cams.length, 0)} webcams</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="usp">
+    <div><h3>📷 Live beeld</h3><p>De webcams worden ongeveer elke 10 minuten ververst. Zie zelf of de pistes wit zijn en of de zon schijnt.</p></div>
+    <div><h3>❄️ Sneeuw &amp; weer</h3><p>Per plaats de actuele sneeuwhoogte, verwachte verse sneeuw en het weer voor de komende 7 dagen.</p></div>
+    <div><h3>🎿 Direct geregeld</h3><p>Accommodatie, skipas, skiverhuur en skiles: vergelijk en boek meteen voor jouw bestemming.</p></div>
+  </section>
+</Base>
