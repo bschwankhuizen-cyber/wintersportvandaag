@@ -116,13 +116,13 @@ const ld = [
         {photos.map((p, i) => {
           const size = ['big', 'small', 'small', 'wide'][i] ?? 'small';
           return (
-            <a class:list={['tile', `tile-${size}`]} href={`${p.base}-1920.webp`} target="_blank" title={p.alt}>
+            <a class:list={['tile', `tile-${size}`]} href={`${p.base}-1920.webp`} target="_blank" title={p.credit ? `${p.alt} (© ${p.credit})` : p.alt}>
               <img src={`${p.base}-${size === 'small' ? 960 : 1920}.webp`} alt={p.alt} loading="lazy" width="960" height="720" />
-              {p.credit && <span class="tile-credit">© {p.credit}</span>}
             </a>
           );
         })}
       </div>
+      {photos.some((p) => p.credit) && <p class="mosaic-credits">Foto's: {[...new Set(photos.map((p) => p.credit).filter(Boolean))].map((c) => `© ${c}`).join(', ')}</p>}
     </section>
   )}
 

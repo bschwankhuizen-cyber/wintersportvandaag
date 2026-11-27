@@ -5,6 +5,8 @@
 //   domeinnaam (https, eigen cache); upstream eerst https, anders http.
 // - /api/weer?q=Sölden&cc=AT: weer, sneeuwhoogte en sneeuwverwachting via Open-Meteo.
 
+import { SNOW_SOURCES } from '../src/lib/snowSources';
+
 interface Env {
   ASSETS: Fetcher;
 }
@@ -97,6 +99,45 @@ async function weather(geo: Geo): Promise<Response> {
   return json(data, 200, 900);
 }
 
+// Actuele sneeuwhoogte van sneeuwhoogte.nl (berg/dal, open pistes/liften), max. 1x per uur opgehaald.
+const SNOW_TTL = 3600;
+const clean = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+
+export function parseSneeuwhoogte(html: string) {
+  const depth = (label: string) => {
+    const m = new RegExp(`summary-card__label">${label}</span><span>\\s*(\\d+)\\s*cm`).exec(html);
+    return m ? Number(m[1]) : null;
+  };
+  const row = (label: string) => {
+    const m = new RegExp(`<th scope="row">\\s*${label}\\s*</th>\\s*<td>([\\s\\S]*?)</td>`).exec(html);
+    return m ? clean(m[1]) : null;
+  };
+  return {
+    berg: depth('Berg'),
+    dal: depth('Dal'),
+    bijgewerkt: row('Laatste update'),
+    pistekwaliteit: row('Pistekwaliteit'),
+    pistesOpen: row('Pistes open'),
+    liftenOpen: row('Liften open'),
+    sneeuwkwaliteit: row('Sneeuwkwaliteit'),
+    dalafdaling: row('Dalafdaling'),
+    laatsteSneeuwval: row('Laatste sneeuwval'),
+    laatste24u: row('Laatste 24 uur')
+  };
+}
+
+async function snow(place: string): Promise<Response> {
+  const path = SNOW_SOURCES[place];
+  if (!path) return json({ error: 'geen bron voor deze plaats' }, 404, 3600);
+  const url = `https://www.sneeuwhoogte.nl${path}`;
+  const data = await cachedJson(`sneeuw/${place}`, SNOW_TTL, async () => {
+    const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; WintersportVandaag/1.0; +https://wintersportvandaag.nl)' } });
+    if (!res.ok) throw new Error(`sneeuwhoogte ${res.status}`);
+    return { ...parseSneeuwhoogte(await res.text()), bron: 'Sneeuwhoogte.nl', bronUrl: url };
+  });
+  return json(data, 200, 900);
+}
+
 function json(data: unknown, status = 200, maxAge = 0): Response {
   return new Response(JSON.stringify(data), {
     status,
@@ -133,6 +174,14 @@ export default {
         return await weather(geo);
       } catch (e) {
         return json({ error: 'weer tijdelijk niet beschikbaar' }, 502);
+      }
+    }
+
+    if (url.pathname === '/api/sneeuw') {
+      try {
+        return await snow((url.searchParams.get('plaats') ?? '').slice(0, 80));
+      } catch (e) {
+        return json({ error: 'sneeuwhoogte tijdelijk niet beschikbaar' }, 502);
       }
     }
 

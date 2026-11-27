@@ -237,3 +237,10 @@ body { overflow-x: clip; }
   .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 38vw; gap: 8px; }
   .tile { border-radius: 12px; }
 }
+.snow-now { background: var(--ice); border-radius: 12px; padding: 4px 14px 2px; margin-bottom: 16px; }
+.snow-now h3 { margin: 10px 0 8px; font-size: 1rem; color: var(--navy); }
+.snow-now .stat { background: #fff; }
+.snow-now .stat b { color: var(--accent-2); }
+.snow-meta a { color: inherit; }
+.weather.has-snow .stat-model-snow { display: none; }
+.mosaic-credits { font-size: 0.75rem; color: var(--muted); margin: 8px 0 0; }

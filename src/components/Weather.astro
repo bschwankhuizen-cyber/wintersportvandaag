@@ -1,14 +1,24 @@
 ---
 import type { Place } from '../lib/data';
+import { SNOW_SOURCES } from '../lib/snowSources';
 interface Props { place: Place }
 const { place } = Astro.props;
+const snowKey = `${place.country.slug}/${place.slug}`;
+const hasSnow = !!SNOW_SOURCES[snowKey];
 // Meetpunten: dal/berg uit de cam-coördinaten; zonder coördinaten op plaatsnaam.
 const points = place.weatherPoints.length
   ? place.weatherPoints.map((p) => ({ label: p.label, url: `/api/weer?lat=${p.lat}&lon=${p.lon}&elev=${p.elevation}`, elevation: p.elevation }))
   : [{ label: place.name, url: `/api/weer?q=${encodeURIComponent(place.name)}&cc=${place.country.iso2}`, elevation: null }];
 ---
-<section class="weather" data-weather={JSON.stringify(points)}>
+<section class="weather" data-weather={JSON.stringify(points)} data-snow={hasSnow ? snowKey : undefined}>
   <h2>Sneeuw &amp; weer in {place.name}</h2>
+  {hasSnow && (
+    <div class="snow-now" hidden>
+      <h3>Actuele sneeuwhoogte</h3>
+      <div class="weather-stats snow-stats"></div>
+      <p class="small muted snow-meta"></p>
+    </div>
+  )}
   <div class="weather-now"><span class="muted">Weer laden…</span></div>
   <h3 class="weather-days-title" hidden></h3>
   <div class="weather-days"></div>
@@ -27,6 +37,30 @@ const points = place.weatherPoints.length
     document.querySelectorAll('[data-weather]').forEach(function (el) {
       if (el.dataset.loaded) return; el.dataset.loaded = '1';
       var points = JSON.parse(el.dataset.weather);
+      if (el.dataset.snow) {
+        fetch('/api/sneeuw?plaats=' + encodeURIComponent(el.dataset.snow))
+          .then(function (res) { if (!res.ok) throw 0; return res.json(); })
+          .then(function (d) {
+            if (d.berg == null && d.dal == null) return;
+            var box = el.querySelector('.snow-now');
+            var stat = function (v, l) { return v == null || v === '' ? '' : '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>'; };
+            box.querySelector('.snow-stats').innerHTML =
+              stat(d.berg != null ? d.berg + ' cm' : null, 'op de berg') +
+              stat(d.dal != null ? d.dal + ' cm' : null, 'in het dal') +
+              stat(d.laatste24u, 'verse sneeuw (24 uur)') +
+              stat(d.pistesOpen, 'pistes open') +
+              stat(d.liftenOpen, 'liften open');
+            var meta = [];
+            if (d.pistekwaliteit) meta.push('Pistekwaliteit: ' + d.pistekwaliteit);
+            if (d.sneeuwkwaliteit) meta.push('Sneeuw: ' + d.sneeuwkwaliteit);
+            if (d.dalafdaling) meta.push('Dalafdaling: ' + d.dalafdaling);
+            if (d.laatsteSneeuwval) meta.push('Laatste sneeuwval: ' + d.laatsteSneeuwval);
+            box.querySelector('.snow-meta').innerHTML = meta.join(' · ') + '<br>Bron: <a href="' + d.bronUrl + '" target="_blank" rel="noopener">' + d.bron + '</a>' + (d.bijgewerkt ? ', bijgewerkt ' + d.bijgewerkt : '');
+            box.hidden = false;
+            el.classList.add('has-snow');
+          })
+          .catch(function () {});
+      }
       Promise.all(points.map(function (p) {
         return fetch(p.url).then(function (res) { if (!res.ok) throw 0; return res.json(); }).then(function (w) { w.label = p.label; w.elev = p.elevation || w.elevation; return w; });
       })).then(function (list) {
@@ -38,7 +72,7 @@ const points = place.weatherPoints.length
             (multi || w.elev ? '<div class="weather-point-title">' + w.label + (w.elev ? ' · ' + Math.round(w.elev) + ' m' : '') + '</div>' : '') +
             '<div class="weather-stats">' +
             '<div class="stat"><b>' + ICON(c.weatherCode) + ' ' + r(c.temperature, '°') + '</b><span>nu</span></div>' +
-            '<div class="stat"><b>' + r(c.snowDepthCm, ' cm') + '</b><span>sneeuwhoogte</span></div>' +
+            '<div class="stat stat-model-snow"><b>' + r(c.snowDepthCm, ' cm') + '</b><span>sneeuwhoogte (model)</span></div>' +
             '<div class="stat"><b>' + Math.round(fresh) + ' cm</b><span>verse sneeuw (3 dagen)</span></div>' +
             '</div></div>';
         }).join('');
