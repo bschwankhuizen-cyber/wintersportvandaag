@@ -38,7 +38,7 @@ const year = new Date().getFullYear();
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {image && <meta property="og:image" content={new URL(image, SITE.url).toString()} />}
-    <meta name="theme-color" content="#0b2545" />
+    <meta name="theme-color" content="#14324f" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://webtv.feratel.com" />
     {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
@@ -47,10 +47,7 @@ const year = new Date().getFullYear();
   <body>
     <header class="top">
       <div class="wrap top-inner">
-        <a class="logo" href="/" aria-label={SITE.name}>
-          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M2 26 12 10l5 7 4-5 9 14z" fill="currentColor" /><path d="m12 10 3 4.5-3-1-2.5 2z" fill="#fff" /></svg>
-          <span>Wintersport<b>Vandaag</b></span>
-        </a>
+        <a class="logo" href="/"><img src="/logo.svg" alt="Wintersport Vandaag" width="104" height="46" /></a>
         <nav class="nav">
           <a href="/webcams/">Webcams</a>
           {nav.map((c) => <a href={c.url}>{c.name}</a>)}
@@ -63,7 +60,7 @@ const year = new Date().getFullYear();
     <footer class="foot">
       <div class="wrap foot-inner">
         <div>
-          <strong>{SITE.name}</strong>
+          <img class="foot-logo" src="/logo.svg" alt={SITE.name} width="122" height="54" loading="lazy" />
           <p>Live webcams, sneeuw en weer van vandaag. Webcambeelden: feratel media technologies AG. Weerdata: Open-Meteo.</p>
         </div>
         <div>

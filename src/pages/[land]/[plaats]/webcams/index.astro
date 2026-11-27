@@ -133,6 +133,14 @@ const camData = place.cams.map((c) => ({
         e.preventDefault();
         var cam = byId(Number(a.dataset.camId));
         if (!cam) return;
+        // Op mobiel opent een cam in een nieuw venster (volledige feratel-player).
+        if (window.matchMedia('(max-width: 700px)').matches) {
+          if (cam.online) {
+            if (window.gtag) gtag('event', 'webcam_open', { cam_id: cam.id, cam_name: cam.name, mode: 'new_window' });
+            window.open(cam.player, '_blank', 'noopener');
+          }
+          return;
+        }
         history.replaceState(null, '', '#cam-' + cam.id);
         show(cam, true);
         // Tot precies de bovenrand van de player scrollen, onder de vaste menubalk door.
