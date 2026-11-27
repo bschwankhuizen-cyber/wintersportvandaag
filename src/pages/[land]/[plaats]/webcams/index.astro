@@ -73,7 +73,7 @@ const camData = place.cams.map((c) => ({
 
   <p class="lead">
     {n > 1 ? `Hier zie je alle ${n} live webcams van ${place.name}` : `Hier zie je de live webcam van ${place.name}`} in {place.region.name} ({place.country.name}).
-    De beelden worden ongeveer elke 10 minuten ververst. Klik op een webcam om hem groot te bekijken.
+    De grote webcam speelt direct af; klik op een andere webcam om die groot te bekijken.
     {place.winter && <> Meer over sneeuw, skipassen en accommodaties lees je op <a href={place.hubUrl}>wintersport in {place.name}</a>.</>}
   </p>
 
@@ -130,11 +130,11 @@ const camData = place.cams.map((c) => ({
         var cam = byId(Number(a.dataset.camId));
         if (!cam) return;
         history.replaceState(null, '', '#cam-' + cam.id);
-        show(cam, false);
+        show(cam, true);
         document.getElementById('viewer').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       var m = /^#cam-(\d+)$/.exec(location.hash);
-      show((m && byId(Number(m[1]))) || byId(mainId), false);
+      show((m && byId(Number(m[1]))) || byId(mainId), true);
     })();
   </script>
 </Base>
