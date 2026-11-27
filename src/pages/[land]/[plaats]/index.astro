@@ -26,7 +26,6 @@ const liveCam = live[0];
 const n = place.cams.length;
 const photos = media.photos ?? [];
 const nearby = place.region.places.filter((p) => p !== place && p.winter).slice(0, 12);
-const heroImg = media.hero ? `${media.hero.base}-1920.webp` : liveCam ? camThumb(liveCam.id, 'large') : null;
 
 // Tegels in de hero: alles wat je op deze pagina (en de webcampagina) vindt.
 const tiles = [
@@ -57,14 +56,10 @@ const ld = [
   }
 ];
 ---
-<Base title={title} description={description} image={media.hero ? ogImage(media.hero) : liveCam ? camThumb(liveCam.id, 'large') : undefined} jsonld={ld}>
+<Base title={title} description={description} image={media.ownHero ? ogImage(media.hero) : liveCam ? camThumb(liveCam.id, 'large') : ogImage(media.hero)} jsonld={ld}>
   <Breadcrumbs items={crumbs} />
-  <section class:list={['hub-hero', { 'hub-hero-cam': !media.hero }]}>
-    {media.hero ? (
-      <img class="hub-hero-bg" src={`${media.hero.base}-1920.webp`} srcset={srcset(media.hero)} sizes="100vw" alt={media.hero.alt} fetchpriority="high" width="1920" height="1437" />
-    ) : heroImg ? (
-      <img class="hub-hero-bg" src={heroImg} alt={`${place.name} vandaag`} fetchpriority="high" data-cam />
-    ) : null}
+  <section class="hub-hero">
+    <img class="hub-hero-bg" src={`${media.hero.base}-1920.webp`} srcset={srcset(media.hero)} sizes="100vw" alt={media.ownHero ? media.hero.alt : `Wintersport in ${place.name}`} fetchpriority="high" width="1920" height="1080" style={media.hero.position ? `object-position: ${media.hero.position}` : undefined} />
     <div class="hub-hero-inner">
       <p class="hub-hero-kicker">{place.region.name} · {place.country.name}</p>
       <h1>Wintersport in {place.name}</h1>

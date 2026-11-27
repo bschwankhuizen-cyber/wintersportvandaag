@@ -5,7 +5,7 @@
 //   1. Zet de bestanden in public/img/plaatsen/<plaats>/ als <naam>-1920.webp, <naam>-960.webp
 //      en <naam>-1200.jpg (voor social media). Zie scripts/foto.py om ze te maken.
 //   2. Voeg hier een regel toe met `base` = pad zonder "-1920.webp".
-export type Photo = { base: string; alt: string; credit?: string };
+export type Photo = { base: string; alt: string; credit?: string; position?: string }; // position = CSS object-position
 export type PlaceMedia = {
   hero?: Photo;
   photos?: Photo[];
@@ -21,6 +21,17 @@ export const PLACE_MEDIA: Record<string, PlaceMedia> = {
   'oostenrijk/kaprun': { hero: kaprunHero, photos: [kaprunHero] }
 };
 
-export const mediaFor = (country: string, place: string): PlaceMedia => PLACE_MEDIA[`${country}/${place}`] ?? {};
+// Standaard hero voor plaatsen zonder eigen foto. Hoort niet bij één plaats, dus komt
+// niet in de fotogalerij ("Foto's skigebied") terecht.
+export const DEFAULT_HERO: Photo = {
+  base: '/img/plaatsen/algemeen/skier-zon-piste',
+  alt: 'Skiër op een zonnige piste met verse sneeuw en bergtoppen',
+  position: '68% 45%'
+};
+
+export const mediaFor = (country: string, place: string): PlaceMedia & { hero: Photo; ownHero: boolean } => {
+  const m = PLACE_MEDIA[`${country}/${place}`] ?? {};
+  return { ...m, hero: m.hero ?? DEFAULT_HERO, ownHero: !!m.hero };
+};
 export const srcset = (p: Photo) => `${p.base}-960.webp 960w, ${p.base}-1920.webp 1920w`;
 export const ogImage = (p: Photo) => `${p.base}-1200.jpg`;
