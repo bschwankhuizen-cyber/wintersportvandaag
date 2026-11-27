@@ -13,6 +13,6 @@ const live = cam.online && cam.hasImage;
   </div>
   <div class="card-body">
     <strong>{cam.name}</strong>
-    {showPlace && <span class="muted">{cam.place.name} · {cam.place.region.name}</span>}
+    <span class="muted">{showPlace ? cam.place.name : cam.place.region.name}{cam.altitude ? ` · ${cam.altitude} m` : ''}</span>
   </div>
 </a>

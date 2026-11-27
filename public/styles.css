@@ -154,3 +154,7 @@ main.wrap { padding-bottom: 48px; min-height: 60vh; }
 .mini-body em { color: var(--muted); font-style: normal; font-weight: 400; }
 .mini-body .muted { font-size: 0.9rem; }
 @media (max-width: 520px) { .cam-strip { grid-template-columns: 1fr; gap: 14px; } }
+.weather-now { flex-direction: column; }
+.weather-point-title { font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.weather-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.weather-days-title { margin: 6px 0 8px; font-size: 1rem; }

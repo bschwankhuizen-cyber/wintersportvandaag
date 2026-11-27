@@ -59,5 +59,13 @@ const src = process.argv[2];
 const html = src ? await readFile(src, 'utf8') : await (await fetch(FEED)).text();
 const cams = parseFeratel(html);
 if (cams.length < 100) throw new Error(`Maar ${cams.length} cams gevonden, bestand niet overschreven`);
+// Hoogte en coördinaten (uit enrich-feratel.mjs) behouden voor cams die al bekend waren.
+try {
+  const old = new Map(JSON.parse(await readFile(new URL('../data/feratel-cams.json', import.meta.url), 'utf8')).map((c) => [c.id, c]));
+  for (const c of cams) {
+    const o = old.get(c.id);
+    if (o?.lat != null) Object.assign(c, { altitude: o.altitude, lat: o.lat, lon: o.lon });
+  }
+} catch {}
 await writeFile(new URL('../data/feratel-cams.json', import.meta.url), JSON.stringify(cams, null, 1) + '\n');
 console.log(`${cams.length} webcams opgeslagen in data/feratel-cams.json`);

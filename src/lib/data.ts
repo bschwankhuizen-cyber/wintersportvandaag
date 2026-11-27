@@ -16,6 +16,8 @@ type RawCam = {
   has360: boolean;
   feratelUrl: string | null;
   altitude?: number | null;
+  lat?: number;
+  lon?: number;
 };
 
 export type Cam = {
@@ -26,7 +28,9 @@ export type Cam = {
   online: boolean;
   hasImage: boolean;
   has360: boolean;
-  altitude: number | null; // hoogte in meters, zodra de bron die levert
+  altitude: number | null; // hoogte in meters (uit de feratel-player, zie scripts/enrich-feratel.mjs)
+  lat: number | null;
+  lon: number | null;
   place: Place;
   url: string; // webcampagina van de plaats met deze cam geselecteerd
 };
@@ -40,6 +44,8 @@ export type Place = {
   winter: boolean;
   networkSite: string | null; // eigen Webpact-site over deze plaats
   accommodationProject: string | null; // project in de morgenvertrekken wintersport-API
+  // Meetpunten voor het weer: laagste en hoogste cam met coördinaten (dal/berg).
+  weatherPoints: { label: string; lat: number; lon: number; elevation: number }[];
   hubUrl: string; // /land/plaats/ = "Wintersport in ..." (alleen voor wintersportplaatsen)
   webcamsUrl: string; // /land/plaats/webcams/
   url: string; // hoofdpagina: hubUrl voor wintersportplaatsen, anders webcamsUrl
@@ -196,6 +202,7 @@ function build() {
         winter: false,
         networkSite: country.code === 'AUT' ? NETWORK[placeSlug] ?? null : null,
         accommodationProject: country.code === 'AUT' ? ACCOMMODATION[placeSlug] ?? null : null,
+        weatherPoints: [],
         hubUrl: `/${country.slug}/${placeSlug}/`,
         webcamsUrl: `/${country.slug}/${placeSlug}/webcams/`,
         url: ''
@@ -217,6 +224,8 @@ function build() {
       hasImage: r.image === 1,
       has360: r.has360,
       altitude: r.altitude ?? null,
+      lat: r.lat ?? null,
+      lon: r.lon ?? null,
       place,
       url: `${place.webcamsUrl}#cam-${r.id}`
     };
@@ -231,7 +240,22 @@ function build() {
     c.places.sort(byName);
     c.regions.forEach((r) => r.places.sort(byName));
   }
-  for (const p of places.values()) p.url = p.winter ? p.hubUrl : p.webcamsUrl;
+  for (const p of places.values()) {
+    p.url = p.winter ? p.hubUrl : p.webcamsUrl;
+    // Cams met coördinaten en hoogte; uitschieters (>30 km van het midden van de plaats) negeren.
+    const withGeo = p.cams.filter((c) => c.lat != null && c.lon != null && c.altitude != null);
+    const median = (v: number[]) => v.sort((a, b) => a - b)[Math.floor(v.length / 2)];
+    const mLat = median(withGeo.map((c) => c.lat!));
+    const mLon = median(withGeo.map((c) => c.lon!));
+    const km = (c: Cam) => Math.hypot(c.lat! - mLat, (c.lon! - mLon) * Math.cos((mLat * Math.PI) / 180)) * 111;
+    const geo = withGeo.filter((c) => km(c) <= 30).sort((a, b) => a.altitude! - b.altitude!);
+    if (geo.length) {
+      const low = geo[0];
+      const high = geo[geo.length - 1];
+      const pt = (c: Cam, label: string) => ({ label, lat: c.lat!, lon: c.lon!, elevation: c.altitude! });
+      p.weatherPoints = high.altitude! - low.altitude! >= 400 ? [pt(low, 'Dal'), pt(high, 'Berg')] : [pt(high, p.name)];
+    }
+  }
   // Plaatsen met een live beeld eerst, offline cams achteraan.
   for (const p of places.values()) p.cams.sort((a, b) => Number(b.online && b.hasImage) - Number(a.online && a.hasImage));
 

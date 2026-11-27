@@ -2,12 +2,17 @@
 import type { Place } from '../lib/data';
 interface Props { place: Place }
 const { place } = Astro.props;
+// Meetpunten: dal/berg uit de cam-coördinaten; zonder coördinaten op plaatsnaam.
+const points = place.weatherPoints.length
+  ? place.weatherPoints.map((p) => ({ label: p.label, url: `/api/weer?lat=${p.lat}&lon=${p.lon}&elev=${p.elevation}`, elevation: p.elevation }))
+  : [{ label: place.name, url: `/api/weer?q=${encodeURIComponent(place.name)}&cc=${place.country.iso2}`, elevation: null }];
 ---
-<section class="weather" data-weather={place.name} data-cc={place.country.iso2}>
+<section class="weather" data-weather={JSON.stringify(points)}>
   <h2>Sneeuw &amp; weer in {place.name}</h2>
   <div class="weather-now"><span class="muted">Weer laden…</span></div>
+  <h3 class="weather-days-title" hidden></h3>
   <div class="weather-days"></div>
-  <p class="small muted">Modelwaarden van Open-Meteo voor {place.name}; de sneeuwhoogte op de piste kan afwijken.</p>
+  <p class="small muted">Modelwaarden van Open-Meteo{place.weatherPoints.length ? ' op de hoogte van de webcams' : ''}; de sneeuwhoogte op de piste kan afwijken.</p>
 </section>
 <script is:inline>
   (function () {
@@ -18,25 +23,33 @@ const { place } = Astro.props;
       if (c >= 95) return '⛈️'; return '🌧️';
     };
     var DAY = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+    var r = function (v, unit) { return v != null ? Math.round(v) + unit : '–'; };
     document.querySelectorAll('[data-weather]').forEach(function (el) {
       if (el.dataset.loaded) return; el.dataset.loaded = '1';
-      fetch('/api/weer?q=' + encodeURIComponent(el.dataset.weather) + '&cc=' + el.dataset.cc)
-        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (w) {
+      var points = JSON.parse(el.dataset.weather);
+      Promise.all(points.map(function (p) {
+        return fetch(p.url).then(function (res) { if (!res.ok) throw 0; return res.json(); }).then(function (w) { w.label = p.label; w.elev = p.elevation || w.elevation; return w; });
+      })).then(function (list) {
+        var multi = list.length > 1;
+        el.querySelector('.weather-now').innerHTML = list.map(function (w) {
           var c = w.current || {};
           var fresh = (w.daily || []).slice(0, 3).reduce(function (s, d) { return s + (d.snowfallCm || 0); }, 0);
-          el.querySelector('.weather-now').innerHTML =
-            '<div class="stat"><b>' + ICON(c.weatherCode) + ' ' + (c.temperature != null ? Math.round(c.temperature) + '°' : '–') + '</b><span>nu</span></div>' +
-            '<div class="stat"><b>' + (c.snowDepthCm != null ? c.snowDepthCm + ' cm' : '–') + '</b><span>sneeuwhoogte</span></div>' +
+          return '<div class="weather-point">' +
+            (multi || w.elev ? '<div class="weather-point-title">' + w.label + (w.elev ? ' · ' + Math.round(w.elev) + ' m' : '') + '</div>' : '') +
+            '<div class="weather-stats">' +
+            '<div class="stat"><b>' + ICON(c.weatherCode) + ' ' + r(c.temperature, '°') + '</b><span>nu</span></div>' +
+            '<div class="stat"><b>' + r(c.snowDepthCm, ' cm') + '</b><span>sneeuwhoogte</span></div>' +
             '<div class="stat"><b>' + Math.round(fresh) + ' cm</b><span>verse sneeuw (3 dagen)</span></div>' +
-            (w.elevation ? '<div class="stat"><b>' + Math.round(w.elevation) + ' m</b><span>hoogte</span></div>' : '');
-          el.querySelector('.weather-days').innerHTML = (w.daily || []).map(function (d) {
-            var day = DAY[new Date(d.date + 'T12:00:00').getDay()];
-            return '<div class="day"><span>' + day + '</span><b>' + ICON(d.weatherCode) + '</b><span>' + Math.round(d.tMax) + '° / ' + Math.round(d.tMin) + '°</span>' +
-              '<span class="snow">' + (d.snowfallCm > 0 ? '❄ ' + Math.round(d.snowfallCm) + ' cm' : '&nbsp;') + '</span></div>';
-          }).join('');
-        })
-        .catch(function () { el.querySelector('.weather-now').innerHTML = '<span class="muted">Weer is nu niet beschikbaar.</span>'; });
+            '</div></div>';
+        }).join('');
+        var top = list[list.length - 1];
+        if (multi) { var t = el.querySelector('.weather-days-title'); t.hidden = false; t.textContent = '7 dagen op de berg (' + Math.round(top.elev) + ' m)'; }
+        el.querySelector('.weather-days').innerHTML = (top.daily || []).map(function (d) {
+          var day = DAY[new Date(d.date + 'T12:00:00').getDay()];
+          return '<div class="day"><span>' + day + '</span><b>' + ICON(d.weatherCode) + '</b><span>' + Math.round(d.tMax) + '° / ' + Math.round(d.tMin) + '°</span>' +
+            '<span class="snow">' + (d.snowfallCm > 0 ? '❄ ' + Math.round(d.snowfallCm) + ' cm' : '&nbsp;') + '</span></div>';
+        }).join('');
+      }).catch(function () { el.querySelector('.weather-now').innerHTML = '<span class="muted">Weer is nu niet beschikbaar.</span>'; });
     });
   })();
 </script>

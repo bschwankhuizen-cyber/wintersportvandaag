@@ -59,13 +59,13 @@ async function geocode(q: string, cc: string): Promise<Geo> {
   })) as Geo;
 }
 
-async function weather(q: string, cc: string): Promise<Response> {
-  const geo = await geocode(q, cc);
+async function weather(geo: Geo): Promise<Response> {
   if (!geo) return json({ error: 'plaats niet gevonden' }, 404, 3600);
-  const data = await cachedJson(`weer/${geo.latitude.toFixed(2)},${geo.longitude.toFixed(2)}`, WEATHER_TTL, async () => {
+  const data = await cachedJson(`weer/${geo.latitude.toFixed(3)},${geo.longitude.toFixed(3)},${geo.elevation ?? ''}`, WEATHER_TTL, async () => {
     const params = new URLSearchParams({
       latitude: String(geo.latitude),
       longitude: String(geo.longitude),
+      ...(geo.elevation != null ? { elevation: String(geo.elevation) } : {}),
       current: 'temperature_2m,weather_code,snow_depth,wind_speed_10m',
       daily: 'weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,sunshine_duration',
       timezone: 'Europe/Amsterdam',
@@ -118,11 +118,19 @@ export default {
     if (img) return camImage(img[1] as 'cam' | 'pano', img[2], url.searchParams.get('t'));
 
     if (url.pathname === '/api/weer') {
+      // Voorkeur: exacte coördinaten + hoogte van een cam (?lat=&lon=&elev=); anders plaatsnaam (?q=&cc=).
+      const lat = Number(url.searchParams.get('lat'));
+      const lon = Number(url.searchParams.get('lon'));
+      const elev = url.searchParams.get('elev');
       const q = (url.searchParams.get('q') ?? '').slice(0, 80);
       const cc = (url.searchParams.get('cc') ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
-      if (!q) return json({ error: 'q ontbreekt' }, 400);
+      const hasCoords = url.searchParams.has('lat') && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+      if (!hasCoords && !q) return json({ error: 'lat/lon of q ontbreekt' }, 400);
       try {
-        return await weather(q, cc);
+        const geo: Geo = hasCoords
+          ? { latitude: lat, longitude: lon, elevation: elev && /^\d{1,4}$/.test(elev) ? Number(elev) : undefined, name: q }
+          : await geocode(q, cc);
+        return await weather(geo);
       } catch (e) {
         return json({ error: 'weer tijdelijk niet beschikbaar' }, 502);
       }

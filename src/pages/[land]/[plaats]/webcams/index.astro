@@ -36,6 +36,7 @@ const ld = [
 const camData = place.cams.map((c) => ({
   id: c.id,
   name: c.name,
+  altitude: c.altitude,
   online: c.online,
   img: c.online && c.hasImage ? camThumb(c.id, 'large') : null,
   player: camPlayer(c.id),
@@ -48,7 +49,7 @@ const camData = place.cams.map((c) => ({
 
   <div class="viewer" id="viewer">
     <div class="viewer-bar">
-      <strong id="viewer-name">{main.name}</strong>
+      <strong id="viewer-name">{main.name}{main.altitude ? ` · ${main.altitude} m` : ''}</strong>
       <span class="viewer-actions">
         <button type="button" id="viewer-pano" class="chip-btn" hidden>360° panorama</button>
         <button type="button" id="viewer-fs" class="chip-btn">⛶ Volledig scherm</button>
@@ -105,7 +106,7 @@ const camData = place.cams.map((c) => ({
       }
       function show(cam, autoplay) {
         current = cam;
-        nameEl.textContent = cam.name;
+        nameEl.textContent = cam.name + (cam.altitude ? ' · ' + cam.altitude + ' m' : '');
         panoBtn.hidden = !cam.pano;
         stage.innerHTML = '';
         if (!cam.online) { stage.innerHTML = '<div class="player-offline">Deze webcam is tijdelijk offline.</div>'; }

@@ -11,6 +11,7 @@ Zie `CONCEPT.md` voor positionering, URL-structuur en fasering.
 ```bash
 npm install
 npm run sync:feratel   # webcamlijst verversen -> data/feratel-cams.json
+npm run enrich:feratel # hoogte + coördinaten per cam toevoegen (uit de feratel-player)
 npm run dev            # Astro dev-server (zonder Worker: geen stills/weer)
 npm run preview        # build + wrangler dev (met Worker)
 npm run deploy         # build + deploy naar Cloudflare
