@@ -5,6 +5,8 @@ export const SITE = {
   description: 'Live webcams, sneeuwhoogte en het weer van vandaag in de Alpen en daarbuiten. Plus de beste wintersportdeals.'
 };
 
+export const GA4_ID = 'G-ET6DS1G6GP';
+
 export const FERATEL_PG = '88803C51-0772-44C5-B2C0-8548D51BB270';
 
 export const BOOKING_AID = '312670';

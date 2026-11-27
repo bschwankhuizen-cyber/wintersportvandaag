@@ -1,5 +1,5 @@
 ---
-import { SITE } from '../config';
+import { SITE, GA4_ID } from '../config';
 import { countries } from '../lib/data';
 
 interface Props {
@@ -19,6 +19,14 @@ const year = new Date().getFullYear();
 <html lang="nl">
   <head>
     <meta charset="utf-8" />
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`}></script>
+    <script is:inline define:vars={{ GA4_ID }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      window.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', GA4_ID);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -94,6 +102,17 @@ const year = new Date().getFullYear();
         f.title = btn.getAttribute('data-title') || 'Webcam';
         f.className = 'player-frame';
         btn.replaceWith(f);
+      });
+      // Affiliate- en partnerkliks als GA4-event (naast de standaard uitgaande-klikmeting).
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href^="http"]');
+        if (!a || a.hostname === location.hostname || !window.gtag) return;
+        gtag('event', 'affiliate_click', {
+          link_domain: a.hostname.replace(/^www\./, ''),
+          link_url: a.href,
+          link_text: (a.innerText || '').trim().slice(0, 100),
+          page_location: location.href
+        });
       });
       // Kapotte stills vervangen door een nette placeholder.
       document.addEventListener('error', function (e) {
