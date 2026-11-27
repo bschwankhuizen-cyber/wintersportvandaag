@@ -259,3 +259,4 @@ body { overflow-x: clip; }
 .intro:has(.intro-live) { grid-template-columns: minmax(0, 1fr) 340px; }
 .intro-live { position: static; width: auto; margin-top: 6px; }
 @media (max-width: 860px) { .intro:has(.intro-live) { grid-template-columns: 1fr; } .intro-live { display: block; max-width: 420px; order: 0; margin: 0; } .intro-live .hub-live-img { width: auto; } }
+.pistemap-block { margin-top: 8px; } .pistemap-link { display: block; background: #fff; border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 3px rgba(11, 37, 69, 0.08); } .pistemap { display: block; }

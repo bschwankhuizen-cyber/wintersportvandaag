@@ -135,6 +135,18 @@ const ld = [
     </aside>
   )}
 
+  {media.pisteMap && (
+    <section id="pistekaart" class="pistemap-block">
+      <div class="section-head">
+        <h2>Pistekaart {place.name}</h2>
+        <a href={media.pisteMap.src} target="_blank">Open op ware grootte ↗</a>
+      </div>
+      <a href={media.pisteMap.src} target="_blank" class="pistemap-link">
+        <img src={media.pisteMap.small ?? media.pisteMap.src} srcset={media.pisteMap.small ? `${media.pisteMap.small} 1200w, ${media.pisteMap.src} 2000w` : undefined} sizes="(max-width: 1200px) 100vw, 1180px" alt={media.pisteMap.alt} loading="lazy" class="pistemap" width="1200" height="886" />
+      </a>
+    </section>
+  )}
+
   <div id="sneeuw"><Weather place={place} /></div>
 
   <section>
@@ -146,12 +158,6 @@ const ld = [
   </section>
 
 
-  {media.pisteMap && (
-    <section id="pistekaart">
-      <h2>Pistekaart {place.name}</h2>
-      <a href={media.pisteMap.src} target="_blank"><img src={media.pisteMap.src} alt={media.pisteMap.alt} loading="lazy" class="pistemap" /></a>
-    </section>
-  )}
 
   <BookBlock place={place} />
 

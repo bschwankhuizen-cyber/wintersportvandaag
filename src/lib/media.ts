@@ -9,7 +9,7 @@ export type Photo = { base: string; alt: string; credit?: string; position?: str
 export type PlaceMedia = {
   hero?: Photo;
   photos?: Photo[];
-  pisteMap?: { src: string; alt: string };
+  pisteMap?: { src: string; small?: string; alt: string };
 };
 
 const kaprunHero: Photo = {
@@ -33,7 +33,15 @@ const kaprunPhotos: Photo[] = [
 ];
 
 export const PLACE_MEDIA: Record<string, PlaceMedia> = {
-  'oostenrijk/kaprun': { hero: kaprunHero, photos: kaprunPhotos }
+  'oostenrijk/kaprun': {
+    hero: kaprunHero,
+    photos: kaprunPhotos,
+    pisteMap: {
+      src: '/img/plaatsen/kaprun/pistekaart-kitzsteinhorn-kaprun-2000.webp',
+      small: '/img/plaatsen/kaprun/pistekaart-kitzsteinhorn-kaprun-1200.webp',
+      alt: 'Pistekaart van de skigebieden Kitzsteinhorn en Maiskogel in Kaprun met liften, pistes, freeride- en skitoerroutes'
+    }
+  }
 };
 
 // Standaard hero voor plaatsen zonder eigen foto. Hoort niet bij één plaats, dus komt
