@@ -7,19 +7,19 @@ const { place } = Astro.props;
 <section class="book" id="boeken">
   <h2>Wintersport in {place.name} boeken</h2>
   <div class="book-grid">
-    <a class="book-card" href={bookingUrl(place.name, place.country.name)} rel="sponsored nofollow" target="_blank">
+    <a class="book-card" id="accommodaties" href={bookingUrl(place.name, place.country.name)} rel="sponsored nofollow" target="_blank">
       <span class="book-ico">🏨</span>
       <strong>Hotels &amp; appartementen</strong>
       <span class="muted">Vergelijk accommodaties in {place.name} op Booking.com</span>
       <span class="btn">Bekijk beschikbaarheid</span>
     </a>
-    <a class="book-card" href={PARTNERS.skiverhuur.url} target="_blank">
+    <a class="book-card" id="skiverhuur" href={PARTNERS.skiverhuur.url} target="_blank">
       <span class="book-ico">🎿</span>
       <strong>Ski's huren</strong>
       <span class="muted">Reserveer online en betaal tot 50% minder dan ter plekke</span>
       <span class="btn">Skiverhuur vergelijken</span>
     </a>
-    <a class="book-card" href={PARTNERS.skischool.url} target="_blank">
+    <a class="book-card" id="skiles" href={PARTNERS.skischool.url} target="_blank">
       <span class="book-ico">⛷️</span>
       <strong>Skiles</strong>
       <span class="muted">Groepsles of privéles, voor kinderen en volwassenen</span>
@@ -37,7 +37,7 @@ const { place } = Astro.props;
   {place.accommodationProject && (
     <div class="packages">
       <h3>Accommodatie + skipas: aanbiedingen</h3>
-      <div data-wintersport={place.accommodationProject} data-accent="#e8590c" data-rows="4"></div>
+      <div data-wintersport={place.accommodationProject} data-accent="#f36b21" data-rows="4"></div>
       <script is:inline async src={MV_EMBED}></script>
     </div>
   )}

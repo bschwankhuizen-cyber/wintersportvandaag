@@ -7,12 +7,14 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import Weather from '../../../components/Weather.astro';
 import BookBlock from '../../../components/BookBlock.astro';
 import { breadcrumbLd } from '../../../lib/seo';
+import { mediaFor, srcset, ogImage } from '../../../lib/media';
 import { camThumb, SITE } from '../../../config';
 import { places, liveCams, type Place } from '../../../lib/data';
 export function getStaticPaths() {
   return places.filter((p) => p.winter).map((place) => ({ params: { land: place.country.slug, plaats: place.slug }, props: { place } }));
 }
 const { place } = Astro.props as { place: Place };
+const media = mediaFor(place.country.slug, place.slug);
 const crumbs = [
   { name: place.country.name, url: place.country.url },
   { name: place.region.name, url: place.region.url },
@@ -20,11 +22,25 @@ const crumbs = [
 ];
 const live = liveCams(place.cams);
 const preview = (live.length ? live : place.cams).slice(0, 4);
-const hero = live[0];
+const liveCam = live[0];
 const n = place.cams.length;
+const photos = media.photos ?? [];
 const nearby = place.region.places.filter((p) => p !== place && p.winter).slice(0, 12);
-const title = `Wintersport ${place.name}: sneeuw, webcams en accommodaties | Wintersport Vandaag`;
-const description = `Op wintersport in ${place.name} (${place.region.name}, ${place.country.name})? Bekijk de sneeuwhoogte, het weer, ${n} live webcam${n > 1 ? 's' : ''} en boek je accommodatie, skiverhuur en skiles.`;
+const heroImg = media.hero ? `${media.hero.base}-1920.webp` : liveCam ? camThumb(liveCam.id, 'large') : null;
+
+// Tegels in de hero: alles wat je op deze pagina (en de webcampagina) vindt.
+const tiles = [
+  { icon: '📷', label: `${n} live webcam${n > 1 ? 's' : ''}`, href: place.webcamsUrl },
+  { icon: '❄️', label: 'Sneeuw & weer', href: '#sneeuw' },
+  ...(photos.length ? [{ icon: '🏔️', label: `Foto's skigebied`, href: '#fotos' }] : []),
+  ...(media.pisteMap ? [{ icon: '🗺️', label: 'Pistekaart', href: '#pistekaart' }] : []),
+  { icon: '🏨', label: 'Accommodaties', href: '#accommodaties' },
+  { icon: '🎿', label: 'Skiverhuur', href: '#skiverhuur' },
+  { icon: '⛷️', label: 'Skiles', href: '#skiles' }
+];
+
+const title = `Wintersport ${place.name}: sneeuw, webcams, foto's en accommodaties | Wintersport Vandaag`;
+const description = `Op wintersport in ${place.name} (${place.region.name}, ${place.country.name})? Sneeuwhoogte en weer van vandaag, ${n} live webcam${n > 1 ? 's' : ''}${photos.length ? ", foto's van het skigebied" : ''} en direct je accommodatie, skiverhuur en skiles boeken.`;
 const ld = [
   breadcrumbLd(crumbs),
   {
@@ -34,32 +50,37 @@ const ld = [
     url: new URL(place.hubUrl, SITE.url).toString(),
     touristType: 'Wintersport',
     containedInPlace: { '@type': 'AdministrativeArea', name: `${place.region.name}, ${place.country.name}` },
-    image: live.slice(0, 3).map((c) => new URL(camThumb(c.id, 'large'), SITE.url).toString())
+    image: [
+      ...photos.map((p) => new URL(ogImage(p), SITE.url).toString()),
+      ...live.slice(0, 2).map((c) => new URL(camThumb(c.id, 'large'), SITE.url).toString())
+    ]
   }
 ];
 ---
-<Base title={title} description={description} image={hero ? camThumb(hero.id, 'large') : undefined} jsonld={ld}>
+<Base title={title} description={description} image={media.hero ? ogImage(media.hero) : liveCam ? camThumb(liveCam.id, 'large') : undefined} jsonld={ld}>
   <Breadcrumbs items={crumbs} />
-  <section class="place-hero">
-    {hero && (
-      <a class="place-hero-img" href={hero.url}>
-        <img src={camThumb(hero.id, 'large')} alt={`${place.name} nu: webcam ${hero.name}`} width="960" height="540" fetchpriority="high" data-cam />
-        <span class="badge">Live · {hero.name}</span>
-      </a>
-    )}
-    <div class="place-hero-text">
+  <section class:list={['hub-hero', { 'hub-hero-cam': !media.hero }]}>
+    {media.hero ? (
+      <img class="hub-hero-bg" src={`${media.hero.base}-1920.webp`} srcset={srcset(media.hero)} sizes="100vw" alt={media.hero.alt} fetchpriority="high" width="1920" height="1437" />
+    ) : heroImg ? (
+      <img class="hub-hero-bg" src={heroImg} alt={`${place.name} vandaag`} fetchpriority="high" data-cam />
+    ) : null}
+    <div class="hub-hero-inner">
+      <p class="hub-hero-kicker">{place.region.name} · {place.country.name}</p>
       <h1>Wintersport in {place.name}</h1>
-      <p class="lead">
-        {place.name} ligt in {place.region.name}, {place.country.name}. Bekijk hoeveel sneeuw er vandaag ligt, wat de
-        verwachting is voor de komende week en regel direct je accommodatie, ski's en skiles.
+      <p class="hub-hero-lead">
+        Alles voor je wintersport in {place.name}: de sneeuw en het weer van vandaag, live webcams{photos.length ? ", foto's van het skigebied" : ''} en direct je accommodatie, ski's en skiles regelen.
       </p>
-      <ul class="jump">
-        <li><a href="#sneeuw">❄️ Sneeuw &amp; weer</a></li>
-        <li><a href={place.webcamsUrl}>📷 {n} webcam{n > 1 ? 's' : ''}</a></li>
-        <li><a href="#boeken">🏨 Accommodatie</a></li>
-        <li><a href="#boeken">🎿 Skiverhuur &amp; skiles</a></li>
+      <ul class="hub-tiles">
+        {tiles.map((t) => <li><a href={t.href}><span aria-hidden="true">{t.icon}</span>{t.label}</a></li>)}
       </ul>
     </div>
+    {liveCam && (
+      <a class="hub-live" href={place.webcamsUrl}>
+        <span class="hub-live-img"><img src={camThumb(liveCam.id, 'large')} alt={`Live webcam ${place.name} – ${liveCam.name}`} width="240" height="135" data-cam /></span>
+        <span><b>● Nu live</b>{liveCam.name}{liveCam.altitude ? ` · ${liveCam.altitude} m` : ''}</span>
+      </a>
+    )}
   </section>
 
   <div id="sneeuw"><Weather place={place} /></div>
@@ -71,6 +92,27 @@ const ld = [
     </div>
     <div class="grid">{preview.map((c) => <CamCard cam={c} showPlace={false} />)}</div>
   </section>
+
+  {photos.length > 0 && (
+    <section id="fotos">
+      <h2>Foto's skigebied {place.name}</h2>
+      <div class="gallery">
+        {photos.map((p) => (
+          <figure>
+            <img src={`${p.base}-960.webp`} srcset={srcset(p)} sizes="(max-width: 700px) 100vw, 50vw" alt={p.alt} loading="lazy" width="960" height="718" />
+            <figcaption>{p.alt}{p.credit && <span class="muted"> · Foto: {p.credit}</span>}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {media.pisteMap && (
+    <section id="pistekaart">
+      <h2>Pistekaart {place.name}</h2>
+      <a href={media.pisteMap.src} target="_blank"><img src={media.pisteMap.src} alt={media.pisteMap.alt} loading="lazy" class="pistemap" /></a>
+    </section>
+  )}
 
   <BookBlock place={place} />
 
