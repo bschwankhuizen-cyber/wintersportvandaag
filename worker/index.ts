@@ -100,7 +100,7 @@ async function weather(geo: Geo): Promise<Response> {
 }
 
 // Actuele sneeuwhoogte van sneeuwhoogte.nl (berg/dal, open pistes/liften), max. 1x per uur opgehaald.
-const SNOW_TTL = 3600;
+const SNOW_TTL = 900; // 15 minuten
 const clean = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 
 export function parseSneeuwhoogte(html: string) {
@@ -166,7 +166,7 @@ export type SnowReport = {
 async function loadSnow(place: string): Promise<SnowReport | null> {
   const src = SNOW_SOURCES[place];
   if (!src) return null;
-  return (await cachedJson(`sneeuw2/${place}`, SNOW_TTL, async () => {
+  return (await cachedJson(`sneeuw3/${place}`, SNOW_TTL, async () => {
     const res = await fetch(src.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; WintersportVandaag/1.0; +https://wintersportvandaag.nl)' } });
     if (!res.ok) throw new Error(`${src.name} ${res.status}`);
     const html = await res.text();
