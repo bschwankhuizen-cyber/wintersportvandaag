@@ -339,9 +339,9 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
-    // www → kaal domein
-    if (url.hostname === 'www.wintersportvandaag.nl') {
-      url.hostname = 'wintersportvandaag.nl';
+    // kaal domein → www (www is het hoofdadres)
+    if (url.hostname === 'wintersportvandaag.nl') {
+      url.hostname = 'www.wintersportvandaag.nl';
       return Response.redirect(url.toString(), 301);
     }
 

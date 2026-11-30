@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://wintersportvandaag.nl/sitemap-index.xml
+Sitemap: https://www.wintersportvandaag.nl/sitemap-index.xml

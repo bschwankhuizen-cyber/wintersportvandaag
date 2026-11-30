@@ -1,7 +1,7 @@
 // Centrale instellingen: affiliate-ID's en externe links op één plek.
 export const SITE = {
   name: 'Wintersport Vandaag',
-  url: 'https://wintersportvandaag.nl',
+  url: 'https://www.wintersportvandaag.nl',
   description: 'Live webcams, sneeuwhoogte en het weer van vandaag in de Alpen en daarbuiten. Plus de beste wintersportdeals.'
 };
 
