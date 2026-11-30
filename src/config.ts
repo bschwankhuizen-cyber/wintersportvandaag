@@ -22,11 +22,11 @@ export const PARTNERS = {
 
 export const MV_EMBED = 'https://www.morgenvertrekken.nl/embed/wintersport.js';
 
-// Afbeeldingen en de player van feratel. Stills lopen via onze eigen Worker
-// (/img/...), zodat ze over https geserveerd en kort gecachet worden.
-// t=38 is de grootste still uit het feratel-overzicht (kolom "MediaPlayer Thumbnails 38").
-// We gebruiken die overal; de browser schaalt hem voor kleine kaartjes.
-export const camThumb = (id: number, _size: 'small' | 'medium' | 'large' = 'medium') => `/img/cam/${id}.jpg?t=38`;
-export const camPano = (id: number) => `/img/pano/${id}.jpg`;
+// Afbeeldingen en de player van feratel. De stills komen rechtstreeks van feratel
+// (altijd het actuele beeld, niets opgeslagen). t=38 is de grootste variant.
+const FERATEL_DESIGN = 'dcsdesign=WTP_united-orange.com&design=v5';
+export const camThumb = (id: number, _size: 'small' | 'medium' | 'large' = 'medium') =>
+  `https://wtvthmb.feratel.com/thumbnails/${id}.jpeg?t=38&${FERATEL_DESIGN}`;
+export const camPano = (id: number) => `https://wtvpanothumb.feratel.com/panothumb/${id}.jpeg?${FERATEL_DESIGN}`;
 export const camPlayer = (id: number, pano = false) =>
   `https://webtv.feratel.com/webtv/?design=v5${pano ? '&t=9' : ''}&pg=${FERATEL_PG}&cam=${id}`;
