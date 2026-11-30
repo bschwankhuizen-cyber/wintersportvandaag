@@ -136,7 +136,8 @@ export function parseKitzsteinhorn(html: string) {
     stations.push({ name: m[1].trim(), altitude: Number(m[2].replace(/[.,]/g, '')), cm: Number(m[3]) });
   }
   const date = /weather-table__month">(\w+)<\/div>\s*<div class="weather-table__day">(\d+)/.exec(html.slice(Math.max(0, i - 600), i));
-  return { stations, datum: date ? `${date[2]} ${date[1]}` : null };
+  const NL: Record<string, string> = { Jan: 'jan', Feb: 'feb', Mar: 'mrt', Apr: 'apr', May: 'mei', Jun: 'jun', Jul: 'jul', Aug: 'aug', Sep: 'sep', Oct: 'okt', Nov: 'nov', Dec: 'dec' };
+  return { stations, datum: date ? `${date[2]} ${NL[date[1]] ?? date[1]}` : null };
 }
 
 type Station = { name: string; altitude: number; cm: number };
