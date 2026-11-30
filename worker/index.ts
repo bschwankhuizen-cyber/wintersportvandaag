@@ -140,7 +140,24 @@ export function parseKitzsteinhorn(html: string) {
   return { stations, datum: date ? `${date[2]} ${NL[date[1]] ?? date[1]}` : null };
 }
 
-type Station = { name: string; altitude: number; cm: number };
+type Station = { name: string; altitude: number; cm: number; nieuw?: number | null };
+
+// Sneeuwrapport van Zell am See-Kaprun: per station naam, hoogte, verse sneeuw (+x cm) en totaal.
+export function parseZellAmSee(html: string): Station[] {
+  const out: Station[] = [];
+  const seen = new Set<string>();
+  for (const m of html.matchAll(/<strong>([^<]+)<\/strong>\s*<span>at ([\d.,]+) m<\/span>/g)) {
+    const name = m[1].trim();
+    if (seen.has(name)) continue;
+    const seg = html.slice(m.index! + m[0].length, m.index! + m[0].length + 4000).replace(/<svg[\s\S]*?<\/svg>/g, '');
+    const txt = seg.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const v = /^\s*\+?([\d.,]+)\s*cm\s+([\d.,]+)\s*cm/.exec(txt);
+    if (!v) continue;
+    seen.add(name);
+    out.push({ name, altitude: Number(m[2].replace(/[.,]/g, '')), cm: Number(v[2].replace(',', '.')), nieuw: Number(v[1].replace(',', '.')) });
+  }
+  return out;
+}
 export type SnowReport = {
   berg: number | null; dal: number | null; bergHoogte?: number | null; dalHoogte?: number | null;
   stations?: Station[]; bijgewerkt?: string | null; bron: string; bronUrl: string; [k: string]: unknown;
@@ -158,6 +175,16 @@ async function loadSnow(place: string): Promise<SnowReport | null> {
       const sorted = [...stations].sort((x, y) => x.altitude - y.altitude);
       const low = sorted[0], high = sorted[sorted.length - 1];
       return { berg: high?.cm ?? null, bergHoogte: high?.altitude ?? null, dal: low?.cm ?? null, dalHoogte: low?.altitude ?? null, stations: sorted, bijgewerkt: datum, bron: src.name, bronUrl: src.url };
+    }
+    if (src.type === 'zellamsee') {
+      const all = parseZellAmSee(html);
+      const pick = (n?: string) => (n ? all.find((x) => x.name.toLowerCase() === n.toLowerCase()) : undefined);
+      const sorted = [...all].sort((x, y) => x.altitude - y.altitude);
+      const high = pick(src.berg) ?? sorted[sorted.length - 1];
+      const low = pick(src.dal) ?? sorted[0];
+      const label = (st: Station) => (st.name === 'Valley' ? { ...st, name: 'Dal' } : st);
+      const stations = [low, high].filter(Boolean).map(label);
+      return { berg: high?.cm ?? null, bergHoogte: high?.altitude ?? null, dal: low?.cm ?? null, dalHoogte: low?.altitude ?? null, stations, laatste24u: high?.nieuw != null ? `${high.nieuw} cm` : null, bijgewerkt: null, bron: src.name, bronUrl: src.url };
     }
     return { ...parseSneeuwhoogte(html), bron: src.name, bronUrl: src.url };
   })) as SnowReport;

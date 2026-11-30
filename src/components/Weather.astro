@@ -56,7 +56,7 @@ const points = place.weatherPoints.length
             } else {
               html = stat(d.berg != null ? d.berg + ' cm' : null, 'op de berg') + stat(d.dal != null ? d.dal + ' cm' : null, 'in het dal');
             }
-            html += stat(d.laatste24u, 'verse sneeuw (24 uur)') + stat(d.pistesOpen, 'pistes open') + stat(d.liftenOpen, 'liften open');
+            html += stat(d.laatste24u, 'verse sneeuw') + stat(d.pistesOpen, 'pistes open') + stat(d.liftenOpen, 'liften open');
             box.querySelector('.snow-stats').innerHTML = html;
             var meta = [];
             if (d.pistekwaliteit) meta.push('Pistekwaliteit: ' + d.pistekwaliteit);
