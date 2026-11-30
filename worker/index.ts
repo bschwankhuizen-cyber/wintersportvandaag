@@ -166,8 +166,8 @@ export type SnowReport = {
 async function loadSnow(place: string): Promise<SnowReport | null> {
   const src = SNOW_SOURCES[place];
   if (!src) return null;
-  return (await cachedJson(`sneeuw3/${place}`, SNOW_TTL, async () => {
-    const res = await fetch(src.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; WintersportVandaag/1.0; +https://wintersportvandaag.nl)' } });
+  return (await cachedJson(`sneeuw4/${place}`, SNOW_TTL, async () => {
+    const res = await fetch(`${src.url}${src.url.includes('?') ? '&' : '?'}_=${Date.now()}`, { cf: { cacheTtl: 0, cacheEverything: false }, headers: { 'user-agent': 'Mozilla/5.0 (compatible; WintersportVandaag/1.0; +https://www.wintersportvandaag.nl)', 'cache-control': 'no-cache', 'accept-language': 'en' } });
     if (!res.ok) throw new Error(`${src.name} ${res.status}`);
     const html = await res.text();
     if (src.type === 'kitzsteinhorn') {
