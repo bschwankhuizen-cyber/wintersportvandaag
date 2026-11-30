@@ -138,6 +138,106 @@ async function snow(place: string): Promise<Response> {
   return json(data, 200, 900);
 }
 
+// ---- Yr / MET Norway (locationforecast 2.0, classic XML) ----
+const yrCode = (code: string): number => {
+  const c = code.replace(/_(day|night|polartwilight)$/, '');
+  if (c === 'clearsky') return 0;
+  if (c === 'fair') return 1;
+  if (c === 'partlycloudy') return 2;
+  if (c === 'cloudy') return 3;
+  if (c === 'fog') return 45;
+  if (/thunder/.test(c)) return 95;
+  if (/heavysnow/.test(c)) return 75;
+  if (/snow/.test(c) && !/sleet/.test(c)) return c.startsWith('light') ? 71 : 73;
+  if (/sleet/.test(c)) return 68;
+  if (/rain/.test(c)) return c.startsWith('heavy') ? 65 : c.startsWith('light') ? 61 : 63;
+  return 3;
+};
+const attr = (tag: string, name: string) => new RegExp(`${name}="([^"]*)"`).exec(tag)?.[1];
+
+export function parseYr(xml: string, tz = 'Europe/Vienna') {
+  type Slot = { from: Date; to: Date; temp?: number; wind?: number; precip?: number; symbol?: string };
+  const slots: Slot[] = [];
+  for (const m of xml.matchAll(/<time datatype="forecast" from="([^"]+)" to="([^"]+)">([\s\S]*?)<\/time>/g)) {
+    const body = m[3];
+    const t = /<temperature [^>]*>/.exec(body)?.[0];
+    const w = /<windSpeed [^>]*>/.exec(body)?.[0];
+    const p = /<precipitation [^>]*>/.exec(body)?.[0];
+    const sy = /<symbol [^>]*>/.exec(body)?.[0];
+    slots.push({
+      from: new Date(m[1]), to: new Date(m[2]),
+      temp: t ? Number(attr(t, 'value')) : undefined,
+      wind: w ? Number(attr(w, 'mps')) : undefined,
+      precip: p ? Number(attr(p, 'value')) : undefined,
+      symbol: sy ? attr(sy, 'code') : undefined
+    });
+  }
+  const hours = (s: Slot) => (s.to.getTime() - s.from.getTime()) / 3600000;
+  const instants = slots.filter((s) => hours(s) === 0 && s.temp != null);
+  const first = instants[0];
+  const firstSym = slots.find((s) => hours(s) === 1 && s.symbol) ?? slots.find((s) => s.symbol);
+  const day = (d: Date) => new Intl.DateTimeFormat('sv-SE', { timeZone: tz }).format(d);
+  const hourOf = (d: Date) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' }).format(d));
+  const days = new Map<string, { tMax: number; tMin: number; snow: number; rain: number; sym?: string; symScore: number; covered: Set<number> }>();
+  const get = (k: string) => {
+    if (!days.has(k)) days.set(k, { tMax: -99, tMin: 99, snow: 0, rain: 0, symScore: 99, covered: new Set() });
+    return days.get(k)!;
+  };
+  for (const s of instants) {
+    const d = get(day(s.from));
+    d.tMax = Math.max(d.tMax, s.temp!);
+    d.tMin = Math.min(d.tMin, s.temp!);
+  }
+  // Neerslag: per uur waar beschikbaar, anders 6-uursblokken (zonder dubbeltellen).
+  const tempAt = (t: number) => instants.reduce((b, s) => (Math.abs(s.from.getTime() - t) < Math.abs(b.from.getTime() - t) ? s : b), instants[0])?.temp ?? 0;
+  for (const len of [1, 6]) {
+    for (const s of slots.filter((x) => hours(x) === len && x.precip != null)) {
+      const d = get(day(s.from));
+      const startH = s.from.getTime() / 3600000;
+      const span = Array.from({ length: len }, (_, i) => startH + i);
+      if (span.some((h) => d.covered.has(h))) continue;
+      span.forEach((h) => d.covered.add(h));
+      // Sneeuw-schatting: 1 mm neerslag bij vorst ≈ 1 cm sneeuw.
+      if (tempAt(s.from.getTime()) <= 0.5) d.snow += s.precip!; else d.rain += s.precip!;
+    }
+    // Symbool van de dag: 6-uursblok rond het middaguur.
+  }
+  for (const s of slots.filter((x) => hours(x) === 6 && x.symbol)) {
+    const d = get(day(s.from));
+    const score = Math.abs(hourOf(s.from) - 12);
+    if (score < d.symScore) { d.symScore = score; d.sym = s.symbol; }
+  }
+  for (const s of slots.filter((x) => hours(x) === 1 && x.symbol)) {
+    const d = get(day(s.from));
+    const score = Math.abs(hourOf(s.from) - 12) + 0.5;
+    if (score < d.symScore) { d.symScore = score; d.sym = s.symbol; }
+  }
+  const daily = [...days.entries()]
+    .filter(([, d]) => d.tMax > -99)
+    .slice(0, 7)
+    .map(([date, d]) => ({ date, weatherCode: d.sym ? yrCode(d.sym) : null, tMax: d.tMax, tMin: d.tMin, snowfallCm: Math.round(d.snow * 10) / 10, rainMm: Math.round(d.rain * 10) / 10 }));
+  return {
+    current: {
+      temperature: first?.temp ?? null,
+      weatherCode: firstSym?.symbol ? yrCode(firstSym.symbol) : null,
+      snowDepthCm: null,
+      windKmh: first?.wind != null ? Math.round(first.wind * 3.6) : null
+    },
+    daily
+  };
+}
+
+async function yrWeather(lat: number, lon: number, elev?: number): Promise<Response> {
+  const key = `yr/${lat.toFixed(4)},${lon.toFixed(4)},${elev ?? ''}`;
+  const data = await cachedJson(key, WEATHER_TTL, async () => {
+    const url = `https://api.met.no/weatherapi/locationforecast/2.0/classic?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}${elev != null ? `&altitude=${elev}` : ''}`;
+    const res = await fetch(url, { headers: { 'user-agent': 'wintersportvandaag.nl (https://wintersportvandaag.nl)' } });
+    if (!res.ok) throw new Error(`met.no ${res.status}`);
+    return { ...parseYr(await res.text()), elevation: elev ?? null, source: 'yr', updated: new Date().toISOString() };
+  });
+  return json(data, 200, 900);
+}
+
 function json(data: unknown, status = 200, maxAge = 0): Response {
   return new Response(JSON.stringify(data), {
     status,
@@ -168,6 +268,9 @@ export default {
       const hasCoords = url.searchParams.has('lat') && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
       if (!hasCoords && !q) return json({ error: 'lat/lon of q ontbreekt' }, 400);
       try {
+        if (url.searchParams.get('bron') === 'yr' && hasCoords) {
+          return await yrWeather(lat, lon, elev && /^\d{1,4}$/.test(elev) ? Number(elev) : undefined);
+        }
         const geo: Geo = hasCoords
           ? { latitude: lat, longitude: lon, elevation: elev && /^\d{1,4}$/.test(elev) ? Number(elev) : undefined, name: q }
           : await geocode(q, cc);

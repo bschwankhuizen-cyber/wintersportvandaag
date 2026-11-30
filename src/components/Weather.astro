@@ -1,13 +1,15 @@
 ---
 import type { Place } from '../lib/data';
 import { SNOW_SOURCES } from '../lib/snowSources';
+import { YR_PLACES } from '../lib/weatherSources';
 interface Props { place: Place }
 const { place } = Astro.props;
 const snowKey = `${place.country.slug}/${place.slug}`;
 const hasSnow = !!SNOW_SOURCES[snowKey];
+const yr = YR_PLACES.has(snowKey) && place.weatherPoints.length > 0;
 // Meetpunten: dal/berg uit de cam-coördinaten; zonder coördinaten op plaatsnaam.
 const points = place.weatherPoints.length
-  ? place.weatherPoints.map((p) => ({ label: p.label, url: `/api/weer?lat=${p.lat}&lon=${p.lon}&elev=${p.elevation}`, elevation: p.elevation }))
+  ? place.weatherPoints.map((p) => ({ label: p.label, url: `/api/weer?lat=${p.lat}&lon=${p.lon}&elev=${p.elevation}${yr ? '&bron=yr' : ''}`, elevation: p.elevation }))
   : [{ label: place.name, url: `/api/weer?q=${encodeURIComponent(place.name)}&cc=${place.country.iso2}`, elevation: null }];
 ---
 <section class="weather" data-weather={JSON.stringify(points)} data-snow={hasSnow ? snowKey : undefined}>
@@ -22,7 +24,11 @@ const points = place.weatherPoints.length
   <div class="weather-now"><span class="muted">Weer laden…</span></div>
   <h3 class="weather-days-title" hidden></h3>
   <div class="weather-days"></div>
-  <p class="small muted">Modelwaarden van Open-Meteo{place.weatherPoints.length ? ' op de hoogte van de webcams' : ''}; de sneeuwhoogte op de piste kan afwijken.</p>
+  {yr ? (
+    <p class="small muted">Weersverwachting: <a href="https://www.yr.no/" target="_blank" rel="noopener">Yr</a> (MET Norway), op de hoogte van de webcams. Verse sneeuw is een schatting op basis van de neerslag.</p>
+  ) : (
+    <p class="small muted">Modelwaarden van Open-Meteo{place.weatherPoints.length ? ' op de hoogte van de webcams' : ''}; de sneeuwhoogte op de piste kan afwijken.</p>
+  )}
 </section>
 <script is:inline>
   (function () {
@@ -72,7 +78,7 @@ const points = place.weatherPoints.length
             (multi || w.elev ? '<div class="weather-point-title">' + w.label + (w.elev ? ' · ' + Math.round(w.elev) + ' m' : '') + '</div>' : '') +
             '<div class="weather-stats">' +
             '<div class="stat"><b>' + ICON(c.weatherCode) + ' ' + r(c.temperature, '°') + '</b><span>nu</span></div>' +
-            '<div class="stat stat-model-snow"><b>' + r(c.snowDepthCm, ' cm') + '</b><span>sneeuwhoogte (model)</span></div>' +
+            (c.snowDepthCm != null ? '<div class="stat stat-model-snow"><b>' + r(c.snowDepthCm, ' cm') + '</b><span>sneeuwhoogte (model)</span></div>' : '') +
             '<div class="stat"><b>' + Math.round(fresh) + ' cm</b><span>verse sneeuw (3 dagen)</span></div>' +
             '</div></div>';
         }).join('');
