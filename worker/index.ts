@@ -100,7 +100,10 @@ async function weather(geo: Geo): Promise<Response> {
 }
 
 // Actuele sneeuwhoogte van sneeuwhoogte.nl (berg/dal, open pistes/liften), max. 1x per uur opgehaald.
-const SNOW_TTL = 900; // 15 minuten
+// Sneeuwhoogtes worden één keer per dag opgehaald. De dag "wisselt" om 09:00 Oostenrijkse
+// tijd, zodat het ochtendrapport van de skigebieden (meestal rond 7-8 uur) meegenomen wordt.
+const SNOW_TTL = 86400;
+const snowDay = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(new Date(Date.now() - 9 * 3600000));
 const clean = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 
 export function parseSneeuwhoogte(html: string) {
@@ -166,7 +169,7 @@ export type SnowReport = {
 async function loadSnow(place: string): Promise<SnowReport | null> {
   const src = SNOW_SOURCES[place];
   if (!src) return null;
-  return (await cachedJson(`sneeuw4/${place}`, SNOW_TTL, async () => {
+  return (await cachedJson(`sneeuw/${place}/${snowDay()}`, SNOW_TTL, async () => {
     const res = await fetch(`${src.url}${src.url.includes('?') ? '&' : '?'}_=${Date.now()}`, { cf: { cacheTtl: 0, cacheEverything: false }, headers: { 'user-agent': 'Mozilla/5.0 (compatible; WintersportVandaag/1.0; +https://www.wintersportvandaag.nl)', 'cache-control': 'no-cache', 'accept-language': 'en' } });
     if (!res.ok) throw new Error(`${src.name} ${res.status}`);
     const html = await res.text();
