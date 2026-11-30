@@ -22,12 +22,12 @@ async function camImage(kind: 'cam' | 'pano', id: string, t: string | null): Pro
     kind === 'cam'
       ? `wtvthmb.feratel.com/thumbnails/${id}.jpeg?${size}${DESIGN}`
       : `wtvpanothumb.feratel.com/panothumb/${id}.jpeg?${DESIGN}`;
-  const get = (scheme: string) => fetch(`${scheme}://${path}`, { cf: { cacheTtl: IMG_TTL, cacheEverything: true } }).catch(() => null);
+  const get = (scheme: string) => fetch(`${scheme}://${path}`, { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': IMG_TTL, '300-599': 0 } }, headers: { 'user-agent': 'Mozilla/5.0 (compatible; WintersportVandaag/1.0)' } }).catch(() => null);
   let upstream = await get('https');
   if (!upstream || !upstream.ok) upstream = await get('http');
   const type = upstream?.headers.get('content-type') ?? '';
   if (!upstream || !upstream.ok || !type.startsWith('image/')) {
-    return new Response('Geen beeld', { status: 404, headers: { 'cache-control': 'public, max-age=300' } });
+    return new Response('Geen beeld', { status: 404, headers: { 'cache-control': 'no-store', 'x-upstream-status': String(upstream?.status ?? 'fetch-error'), 'x-upstream-type': type } });
   }
   return new Response(upstream.body, {
     headers: {
