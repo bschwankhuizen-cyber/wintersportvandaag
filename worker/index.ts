@@ -126,16 +126,78 @@ export function parseSneeuwhoogte(html: string) {
   };
 }
 
+// Officiële sneeuwhoogtes van de Kitzsteinhorn: per meetstation naam, hoogte en cm.
+export function parseKitzsteinhorn(html: string) {
+  const i = html.search(/<div>Snow depth<\/div>/);
+  if (i < 0) return { stations: [] as Station[] };
+  const block = html.slice(i, html.indexOf('</details>', i));
+  const stations: Station[] = [];
+  for (const m of block.matchAll(/weather-table__location">([^<]+)<br\s*\/?>\s*<small>([\d.,]+)\s*m<\/small>[\s\S]*?<span>\s*(\d+)\s*cm/g)) {
+    stations.push({ name: m[1].trim(), altitude: Number(m[2].replace(/[.,]/g, '')), cm: Number(m[3]) });
+  }
+  const date = /weather-table__month">(\w+)<\/div>\s*<div class="weather-table__day">(\d+)/.exec(html.slice(Math.max(0, i - 600), i));
+  return { stations, datum: date ? `${date[2]} ${date[1]}` : null };
+}
+
+type Station = { name: string; altitude: number; cm: number };
+export type SnowReport = {
+  berg: number | null; dal: number | null; bergHoogte?: number | null; dalHoogte?: number | null;
+  stations?: Station[]; bijgewerkt?: string | null; bron: string; bronUrl: string; [k: string]: unknown;
+};
+
+async function loadSnow(place: string): Promise<SnowReport | null> {
+  const src = SNOW_SOURCES[place];
+  if (!src) return null;
+  return (await cachedJson(`sneeuw2/${place}`, SNOW_TTL, async () => {
+    const res = await fetch(src.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; WintersportVandaag/1.0; +https://wintersportvandaag.nl)' } });
+    if (!res.ok) throw new Error(`${src.name} ${res.status}`);
+    const html = await res.text();
+    if (src.type === 'kitzsteinhorn') {
+      const { stations, datum } = parseKitzsteinhorn(html);
+      const sorted = [...stations].sort((x, y) => x.altitude - y.altitude);
+      const low = sorted[0], high = sorted[sorted.length - 1];
+      return { berg: high?.cm ?? null, bergHoogte: high?.altitude ?? null, dal: low?.cm ?? null, dalHoogte: low?.altitude ?? null, stations: sorted, bijgewerkt: datum, bron: src.name, bronUrl: src.url };
+    }
+    return { ...parseSneeuwhoogte(html), bron: src.name, bronUrl: src.url };
+  })) as SnowReport;
+}
+
 async function snow(place: string): Promise<Response> {
-  const path = SNOW_SOURCES[place];
-  if (!path) return json({ error: 'geen bron voor deze plaats' }, 404, 3600);
-  const url = `https://www.sneeuwhoogte.nl${path}`;
-  const data = await cachedJson(`sneeuw/${place}`, SNOW_TTL, async () => {
-    const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; WintersportVandaag/1.0; +https://wintersportvandaag.nl)' } });
-    if (!res.ok) throw new Error(`sneeuwhoogte ${res.status}`);
-    return { ...parseSneeuwhoogte(await res.text()), bron: 'Sneeuwhoogte.nl', bronUrl: url };
-  });
+  const data = await loadSnow(place);
+  if (!data) return json({ error: 'geen bron voor deze plaats' }, 404, 3600);
   return json(data, 200, 900);
+}
+
+// /sneeuwhoogtes/: de statische pagina bevat cellen met data-snow-key + data-field;
+// de Worker vult ze bij elke aanvraag met de actuele waarden (HTMLRewriter).
+async function snowOverview(request: Request, env: Env): Promise<Response> {
+  const page = await env.ASSETS.fetch(request);
+  if (!page.ok || !(page.headers.get('content-type') ?? '').includes('text/html')) return page;
+  const keys = Object.keys(SNOW_SOURCES);
+  const reports = new Map<string, SnowReport | null>();
+  await Promise.all(keys.map(async (k) => reports.set(k, await loadSnow(k).catch(() => null))));
+  const fmt = (r: SnowReport | null, field: string): string => {
+    if (!r) return '–';
+    if (field === 'berg') return r.berg != null ? `${r.berg} cm` : '–';
+    if (field === 'dal') return r.dal != null ? `${r.dal} cm` : '–';
+    if (field === 'bergHoogte') return r.bergHoogte ? `${r.bergHoogte} m` : '';
+    if (field === 'dalHoogte') return r.dalHoogte ? `${r.dalHoogte} m` : '';
+    if (field === 'bijgewerkt') return (r.bijgewerkt as string) ?? '';
+    return '';
+  };
+  const out = new HTMLRewriter()
+    .on('[data-snow-key]', {
+      element(el) {
+        const r = reports.get(el.getAttribute('data-snow-key') ?? '') ?? null;
+        const field = el.getAttribute('data-field') ?? '';
+        if (field === 'sort') el.setAttribute('data-sort', String(r?.berg ?? -1));
+        else el.setInnerContent(fmt(r, field));
+      }
+    })
+    .transform(page);
+  const headers = new Headers(out.headers);
+  headers.set('cache-control', 'public, max-age=0, must-revalidate');
+  return new Response(out.body, { status: out.status, headers });
 }
 
 // ---- Yr / MET Norway (locationforecast 2.0, classic XML) ----
@@ -286,6 +348,11 @@ export default {
       } catch (e) {
         return json({ error: 'sneeuwhoogte tijdelijk niet beschikbaar' }, 502);
       }
+    }
+
+    if (url.pathname === '/sneeuwhoogtes/' || url.pathname === '/sneeuwhoogtes') {
+      if (url.pathname === '/sneeuwhoogtes') return Response.redirect(`${url.origin}/sneeuwhoogtes/`, 301);
+      return snowOverview(request, env);
     }
 
     if (url.pathname.startsWith('/api/')) return json({ error: 'niet gevonden' }, 404);

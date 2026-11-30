@@ -1,0 +1,45 @@
+---
+// Overzicht van actuele sneeuwhoogtes. De cijfers vult de Worker bij elke aanvraag in
+// (HTMLRewriter op data-snow-key/data-field), zodat ze ook voor Google in de HTML staan.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { breadcrumbLd } from '../../lib/seo';
+import { SNOW_SOURCES } from '../../lib/snowSources';
+import { places, type Place } from '../../lib/data';
+const rows = Object.entries(SNOW_SOURCES)
+  .map(([key, src]) => ({ key, src, place: places.find((p) => `${p.country.slug}/${p.slug}` === key) }))
+  .filter((r): r is { key: string; src: (typeof SNOW_SOURCES)[string]; place: Place } => !!r.place);
+const crumbs = [{ name: 'Sneeuwhoogtes', url: '/sneeuwhoogtes/' }];
+---
+<Base title="Sneeuwhoogtes vandaag: actuele sneeuw in de Alpen | Wintersport Vandaag" description="Actuele sneeuwhoogtes per skigebied: hoeveel sneeuw ligt er vandaag op de berg en in het dal? Dagelijks bijgewerkt met de officiële metingen van de skigebieden." jsonld={[breadcrumbLd(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <h1>Sneeuwhoogtes vandaag</h1>
+  <p class="lead">Hoeveel sneeuw ligt er nu? Hieronder de actuele sneeuwhoogtes per skigebied, gemeten door de skigebieden zelf. Klik op een plaats voor webcams, de weersverwachting en accommodaties.</p>
+  <div class="snowtable-wrap">
+    <table class="snowtable" id="snowtable">
+      <thead><tr><th>Skigebied</th><th>Berg</th><th>Dal</th><th class="hide-sm">Gemeten</th></tr></thead>
+      <tbody>
+        {rows.map(({ key, src, place }) => (
+          <tr data-snow-key={key} data-field="sort">
+            <td>
+              <a href={place.hubUrl}><strong>{place.name}</strong></a>
+              <span class="muted small">{place.region.name}, {place.country.name}</span>
+            </td>
+            <td><b data-snow-key={key} data-field="berg">–</b> <span class="muted small" data-snow-key={key} data-field="bergHoogte"></span></td>
+            <td><b data-snow-key={key} data-field="dal">–</b> <span class="muted small" data-snow-key={key} data-field="dalHoogte"></span></td>
+            <td class="hide-sm muted small">{src.name}<br /><span data-snow-key={key} data-field="bijgewerkt"></span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">Sneeuwhoogtes worden ieder uur bijgewerkt. De sneeuw op de piste kan plaatselijk afwijken.</p>
+  <script is:inline>
+    (function () {
+      var tb = document.querySelector('#snowtable tbody');
+      var rows = Array.prototype.slice.call(tb.rows);
+      rows.sort(function (a, b) { return Number(b.dataset.sort || -1) - Number(a.dataset.sort || -1); });
+      rows.forEach(function (r) { tb.appendChild(r); });
+    })();
+  </script>
+</Base>

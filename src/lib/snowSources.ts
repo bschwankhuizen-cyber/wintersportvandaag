@@ -1,5 +1,12 @@
-// Actuele sneeuwhoogtes per plaats van sneeuwhoogte.nl (pad achter https://www.sneeuwhoogte.nl).
-// Sleutel = "<land-slug>/<plaats-slug>". De Worker haalt alleen paden uit deze lijst op.
-export const SNOW_SOURCES: Record<string, string> = {
-  'oostenrijk/kaprun': '/overzicht/oostenrijk/salzburgerland/zell-am-see-kaprun/kaprun'
+// Bronnen voor de actuele sneeuwhoogte per plaats. Sleutel = "<land-slug>/<plaats-slug>".
+// type bepaalt welke parser de Worker gebruikt (zie worker/index.ts).
+// Plaatsen in deze lijst verschijnen automatisch op /sneeuwhoogtes/.
+export type SnowSource = { type: 'kitzsteinhorn' | 'sneeuwhoogte'; url: string; name: string };
+
+export const SNOW_SOURCES: Record<string, SnowSource> = {
+  'oostenrijk/kaprun': {
+    type: 'kitzsteinhorn',
+    url: 'https://www.kitzsteinhorn.at/en/service/information/weather-webcams',
+    name: 'Kitzsteinhorn'
+  }
 };

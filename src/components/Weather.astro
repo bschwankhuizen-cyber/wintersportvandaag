@@ -50,17 +50,20 @@ const points = place.weatherPoints.length
             if (d.berg == null && d.dal == null) return;
             var box = el.querySelector('.snow-now');
             var stat = function (v, l) { return v == null || v === '' ? '' : '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>'; };
-            box.querySelector('.snow-stats').innerHTML =
-              stat(d.berg != null ? d.berg + ' cm' : null, 'op de berg') +
-              stat(d.dal != null ? d.dal + ' cm' : null, 'in het dal') +
-              stat(d.laatste24u, 'verse sneeuw (24 uur)') +
-              stat(d.pistesOpen, 'pistes open') +
-              stat(d.liftenOpen, 'liften open');
+            var html = '';
+            if (d.stations && d.stations.length) {
+              html = d.stations.map(function (st) { return stat(st.cm + ' cm', st.name.replace('Glacier', 'Gletsjer') + ' · ' + st.altitude + ' m'); }).join('');
+            } else {
+              html = stat(d.berg != null ? d.berg + ' cm' : null, 'op de berg') + stat(d.dal != null ? d.dal + ' cm' : null, 'in het dal');
+            }
+            html += stat(d.laatste24u, 'verse sneeuw (24 uur)') + stat(d.pistesOpen, 'pistes open') + stat(d.liftenOpen, 'liften open');
+            box.querySelector('.snow-stats').innerHTML = html;
             var meta = [];
             if (d.pistekwaliteit) meta.push('Pistekwaliteit: ' + d.pistekwaliteit);
             if (d.sneeuwkwaliteit) meta.push('Sneeuw: ' + d.sneeuwkwaliteit);
             if (d.dalafdaling) meta.push('Dalafdaling: ' + d.dalafdaling);
             if (d.laatsteSneeuwval) meta.push('Laatste sneeuwval: ' + d.laatsteSneeuwval);
+            meta.push('Gemeten door ' + d.bron + (d.bijgewerkt ? ', ' + d.bijgewerkt : ''));
             box.querySelector('.snow-meta').textContent = meta.join(' · ');
             box.hidden = false;
             el.classList.add('has-snow');
